@@ -1,0 +1,38 @@
+flowchart TD
+    A([Enter: scoped task from main workflow]) --> B{"Subagents supported<br/>and authorized?"}
+    B -->|No| S["Main agent executes<br/>with one agent or sequential steps"]
+    B -->|Yes| C{"Shared requirements and<br/>contracts approved?"}
+    C -->|No| X["Return blocked outcome<br/>Missing contract or approval"]
+    C -->|Yes| D["Build dependency graph and handoffs<br/>Define ownership, permissions, evidence"]
+
+    D --> E{"Any Ready tasks?"}
+    E -->|No| F{"Tasks still Running?"}
+    F -->|Yes| I["Collect reports and evidence<br/>Check actual changes"]
+    F -->|No| X
+    E -->|Yes| G{"Safe and useful<br/>to run in parallel?"}
+    G -->|Yes| H["Launch independent Ready tasks<br/>in parallel"]
+    G -->|No| H2["Run next Ready task<br/>sequentially"]
+    H --> I
+    H2 --> I
+
+    I --> J{"Failure, conflict, contract change<br/>or insufficient evidence?"}
+    J -->|Yes| K["Classify and pause affected tasks<br/>Keep independent work safe"]
+    K --> L{"Targeted recovery authorized<br/>and supported by new evidence?"}
+    L -->|No| X
+    L -->|Yes| M["Revise tasks or approved contract<br/>Notify affected agents; recheck dependencies"]
+    M --> E
+    J -->|No| N["Verify returned task outcomes<br/>Unlock dependent tasks"]
+    N --> O{"Required delegated tasks<br/>still incomplete?"}
+    O -->|Yes| E
+    O -->|No| R([Return outcomes and evidence<br/>to main workflow for integration])
+
+    S --> R
+
+    classDef decision fill:#fff1db,stroke:#a66a18,color:#3c2b10,stroke-width:1px
+    classDef work fill:#e9f2ff,stroke:#366fac,color:#162d47,stroke-width:1px
+    classDef done fill:#e7f5eb,stroke:#39835b,color:#173b27,stroke-width:1px
+    classDef stop fill:#fbe8e8,stroke:#b65d5d,color:#532020,stroke-width:1px
+    class B,C,E,F,G,J,L,O decision
+    class S,D,H,H2,I,K,M,N work
+    class A,R done
+    class X stop

@@ -1,0 +1,70 @@
+---
+name: code-review
+description: Independently inspect an existing diff, commit, branch, or pull request for actionable defects, regressions, and risk with supporting evidence. Read-only by default; not for implementation or standalone bug diagnosis.
+---
+
+# Code Review
+
+## When to use
+
+Use when the primary request is to **review existing code changes**. This can be a standalone request or a **separately delegated** review during feature development. Do not use to implement new behavior, fix every issue discovered, or explain general concepts.
+
+A "review and fix" request must have clear edit authorization; review first, then carry out a separately scoped correction if authorized. **Default: read-only.**
+
+**Short-input review:** Accept a simple request such as “Review my current diff” or a provided PR/ticket reference. Establish the actual review baseline and relevant project criteria yourself. Do not require a user-filled task brief or handoff; the coordinating agent prepares a bounded review handoff if one is needed. If there is no accessible diff or identifiable target, state what is missing instead of inventing a review.
+
+**Separate intent from proof:** Ticket claims and author explanations are context, not proof of implementation correctness. Confirm the review baseline, use code and tests for evidence, and flag material requirement ambiguity rather than inventing a business rule. Follow `.ai-workflow/framework/core/request-validation.md`.
+
+## Follow project context and shared rules
+
+- Inspect relevant project instructions and docs: `README.md`, `CONTRIBUTING.md`, task-specific acceptance criteria, architecture decisions, API contracts, local module conventions, and build/test configuration. Verify important descriptions against code; do not load every document unnecessarily.
+- Read `.ai-workflow/project-profile.md` and the relevant task brief if available. Follow `.ai-workflow/framework/core/workflow.mmd` for lifecycle, `decision-authority.md` for permissions, `quality-gates.md` for evidence, `agent-orchestration.md` for delegated reviews, and `communication-standard.md` for reports.
+- Do not edit, stage, commit, comment remotely, approve, merge, or run a potentially state-changing command without authorization. A skill is not a permission grant.
+
+## 1. Establish an exact review baseline
+
+- Identify what is under review: uncommitted diff, a commit range, branch comparison, or PR. Record the **base and head** when available. If none is specified, use an available safe local diff and state what you reviewed.
+- Examine the changed lines and enough neighboring behavior, contracts, and tests to assess impact.
+- Distinguish **introduced or worsened issues** from pre-existing defects and unrelated concerns. If the intended behavior is unclear, state the uncertainty and seek a material decision rather than inventing requirements.
+- For an independent review, use the actual diff and trusted sources; another agent's summary is context, **not proof**. Independence requires a genuinely separate review pass, not the author certifying its own work.
+
+## 2. Look for consequential problems
+
+Prioritize risks relevant to the change:
+
+- Correctness and error paths: conditions, nulls, boundaries, validation, and edge cases.
+- Compatibility: API/events/data formats, migrations, and consumers of changed behavior.
+- Data and concurrency: transactions, ordering, pagination, idempotency, and races where relevant.
+- Security/privacy: access control, unsafe input, secrets, and sensitive data.
+- Verification: missing meaningful tests, environment mismatches, or claims unsupported by evidence.
+- Performance and maintainability: **only when a concrete impact** is explainable.
+
+Do not manufacture findings to satisfy a checklist. A style preference without an important consequence is normally not an actionable defect.
+
+## 3. Build evidence for each finding
+
+For every finding, record:
+
+1. **Location:** Relevant file and line(s) in the reviewed code, or explain why precise location is unavailable.
+2. **Trigger:** Concrete input, state, or sequence that exposes the problem.
+3. **Impact:** Expected versus actual or plausible incorrect behavior, including whom it affects.
+4. **Confidence:** Reproduced / confirmed by inspection / plausible but unverified / environment-dependent.
+5. **Provenance:** Introduced, worsened, pre-existing, or uncertain.
+6. **Next step:** Smallest useful fix or test; do **not** apply it by default.
+
+Use [`references/actionable-finding-example.md`](references/actionable-finding-example.md) only if a concrete example would help. Do not describe an untested risk as a confirmed bug.
+
+## 4. Prioritize and decide the review verdict
+
+- **High:** Serious incorrect behavior, sensitive-data exposure, loss, or significant outage risk.
+- **Medium:** Material defect or regression that normally deserves correction before delivery.
+- **Low:** Limited-impact issue or reasonable follow-up improvement.
+- Severity measures **impact**, not proof; report confidence separately. Distinguish confirmed delivery blockers from suggestions.
+- State the **review verdict** as **Ready / Conditionally ready / Blocked / Unable to assess**. This is a review opinion, **not** authorization to open, merge, release, or waive required checks. Follow project policy for delivery.
+
+## 5. Report to the correct owner
+
+- In a delegated review, return findings and evidence **to the coordinator**, which decides corrections and owns overall G4 verification. Do not mark the overall feature Verified.
+- In a direct user review, start with the verdict, then list actionable findings ordered by severity, their evidence/confidence, a test or correction, and meaningful gaps.
+- Record actual checks as **Passed / Failed / Blocked / Not run / Not applicable**, including environment. A static review does not imply tests ran.
+- State review scope, baseline, unavailable evidence, possible pre-existing issues, and whether any changes were made. When no actionable finding exists, say so; it is not a proof of zero defects.

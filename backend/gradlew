@@ -1,0 +1,41 @@
+#!/bin/sh
+# Bootstrap for the official Gradle 8.14.5 Wrapper. The official wrapper JAR
+# is downloaded once and checked against Gradle's published SHA-256 checksum.
+# If you have an existing verified official Gradle wrapper JAR, you can copy it
+# to gradle/wrapper/gradle-wrapper.jar and skip the download.
+set -eu
+APP_HOME=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+EXPECTED_SHA="7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172"
+JAR_URL="https://raw.githubusercontent.com/gradle/gradle/v8.14.5/gradle/wrapper/gradle-wrapper.jar"
+
+get_sha() {
+  if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d ' ' -f 1
+  elif command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d ' ' -f 1
+  else echo "SHA-256 tool required (shasum or sha256sum)" >&2; exit 1
+  fi
+}
+
+if [ ! -f "$JAR" ]; then
+  command -v curl >/dev/null 2>&1 || { echo "curl is required to download the Gradle Wrapper JAR" >&2; exit 1; }
+  echo "Downloading official pinned Gradle Wrapper JAR (first run only)..." >&2
+  TMP="$JAR.download.$$"
+  trap 'rm -f "$TMP"' EXIT HUP INT TERM
+  curl --fail --location --silent --show-error --retry 2 "$JAR_URL" --output "$TMP"
+  ACTUAL_SHA=$(get_sha "$TMP")
+  if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+    echo "Gradle Wrapper JAR checksum mismatch; refusing to run downloaded file." >&2
+    exit 1
+  fi
+  mv "$TMP" "$JAR"
+  trap - EXIT HUP INT TERM
+  echo "Verified Gradle wrapper JAR. Commit gradle/wrapper/gradle-wrapper.jar to Git." >&2
+fi
+
+ACTUAL_SHA=$(get_sha "$JAR")
+if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+  echo "Gradle Wrapper JAR checksum mismatch; refusing to execute." >&2
+  exit 1
+fi
+
+exec java -cp "$JAR" org.gradle.wrapper.GradleWrapperMain "$@"

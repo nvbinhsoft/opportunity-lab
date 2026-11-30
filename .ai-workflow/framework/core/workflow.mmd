@@ -1,0 +1,61 @@
+flowchart TD
+    A(["New prompt or ticket"]) --> B["1. UNDERSTAND<br/>Goal · source · requested scope"]
+    B --> E["2. EXPLORE<br/>Ticket · relevant repo docs/code · constraints"]
+    E --> E2["VALIDATE REQUEST<br/>Goal vs claimed cause/solution · evidence · conflicts<br/>Follow request-validation.md"]
+    E2 --> C{"Material contradiction or requirement<br/>unclear after discovery?"}
+    C -->|Yes| D{"Can safe, independent work<br/>continue without that decision?"}
+    D -->|No| X["Show evidence + recommended options<br/>Ask one focused decision; pause affected work"]
+    D -->|Yes| F["3. PLAN<br/>Scope to safe independent work; track open decision"]
+    C -->|No| F
+
+    F --> G{"Decisions and permissions for<br/>this execution scope settled?"}
+    G -->|No| X
+    G -->|Yes| H{"Would delegation add<br/>meaningful value?"}
+
+    H -->|No| I["4. EXECUTE<br/>One agent or sequential work"]
+    H -->|Yes| J["4. EXECUTE<br/>Use agent-orchestration.mmd;<br/>fall back if subagents unavailable"]
+    I --> K{"Execution complete and<br/>required results returned?"}
+    J --> K
+    K -->|No| X
+    K -->|Yes| L["INTEGRATE<br/>Combine findings/changes; check scope"]
+    L --> M["5. VERIFY<br/>Acceptance criteria · evidence · risks"]
+    M --> N{"Required quality<br/>gate satisfied?"}
+    N -->|No| O["Diagnose failure<br/>Code · test · environment · other"]
+    O --> CI{"Required check blocked locally<br/>but possible only in CI?"}
+    CI -->|No| P{"Safe correction within<br/>approved scope?"}
+    CI -->|Yes| CA{"Authorized draft PR and project<br/>policy permit CI verification?"}
+    CA -->|No| X
+    CA -->|Yes| CB["Publish draft PR only for CI<br/>G4 pending; never merge/release"]
+    CB --> CC{"CI evidence available?"}
+    CC -->|Pending / unknown| W
+    CC -->|Failed| P
+    CC -->|Yes| M
+    P -->|Yes| Q["Refine task or plan<br/>Use new evidence; no blind retries"]
+    Q --> F
+    P -->|No| X
+
+    N -->|Yes| R["6. DELIVER<br/>Report verified scope and limits<br/>Partly done if requirements remain deferred"]
+    R --> S{"Remote PR action requested<br/>and authorized?"}
+    S -->|No| T["Hand off local result"]
+    S -->|Yes| U["Publish branch / create or update PR<br/>Only with permission"]
+    U --> V{"Required CI and review<br/>checks passed?"}
+    V -->|Failed| O
+    V -->|Pending / unknown| W["Hand off PR with pending status"]
+    V -->|Yes| Y{"Merge or release explicitly<br/>approved and permitted?"}
+    Y -->|No| W
+    Y -->|Yes| Z["Perform approved merge or release"]
+
+    X --> AA["7. IMPROVE<br/>Record useful lessons when warranted"]
+    T --> AA
+    W --> AA
+    Z --> AA
+    AA --> AB([Finish with accurate task status])
+
+    classDef decision fill:#fff1db,stroke:#a66a18,color:#3c2b10,stroke-width:1px
+    classDef work fill:#e9f2ff,stroke:#366fac,color:#162d47,stroke-width:1px
+    classDef done fill:#e7f5eb,stroke:#39835b,color:#173b27,stroke-width:1px
+    classDef stop fill:#fbe8e8,stroke:#b65d5d,color:#532020,stroke-width:1px
+    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y decision
+    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB work
+    class A,AB done
+    class X stop
