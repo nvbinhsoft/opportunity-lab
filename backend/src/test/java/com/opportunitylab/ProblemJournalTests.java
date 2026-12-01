@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -23,6 +24,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.json.JsonMapper;
 
 class ProblemJournalTests {
+    private static final String RATINGS = """
+            {"severity":1,"frequency":2,"willingnessToPay":3,"dissatisfaction":4,"score":99}
+            """;
+
     @TempDir
     Path directory;
 
@@ -101,6 +106,75 @@ class ProblemJournalTests {
                     .andExpect(jsonPath("$[1].id").value("a"));
         }
         assertEquals("Old note", newJournal().list().getFirst().description());
+    }
+
+    @Test
+    void createsAndUpdatesAnAssessmentOnAnExistingProblemAcrossJournalInstances() throws Exception {
+        String id = "old/id + #?";
+        String legacy = """
+                [
+                  {"id":"old/id + #?","title":"Late buses","description":"Old note","createdAt":10},
+                  {"id":"other","title":"Bike parking","description":"","createdAt":11}
+                ]
+                """;
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, legacy);
+        api.perform(get("/api/problems"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].assessment").doesNotHaveJsonPath());
+        api.perform(put("/api/problems/assessment").queryParam("problemId", id)
+                        .contentType(MediaType.APPLICATION_JSON).content(RATINGS))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.severity").value(1))
+                .andExpect(jsonPath("$.score").value(10));
+
+        MockMvc restarted = apiFor(newJournal());
+        restarted.perform(post("/api/problems/import").contentType(MediaType.APPLICATION_JSON).content(legacy))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[1].assessment.score").value(10));
+        String revised = """
+                {"severity":5,"frequency":5,"willingnessToPay":5,"dissatisfaction":5}
+                """;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            restarted.perform(put("/api/problems/assessment").queryParam("problemId", id)
+                            .contentType(MediaType.APPLICATION_JSON).content(revised))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.score").value(20));
+        }
+
+        apiFor(newJournal()).perform(get("/api/problems"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value("other"))
+                .andExpect(jsonPath("$[0].assessment").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$[1].id").value(id))
+                .andExpect(jsonPath("$[1].createdAt").value(10))
+                .andExpect(jsonPath("$[1].title").value("Late buses"))
+                .andExpect(jsonPath("$[1].description").value("Old note"))
+                .andExpect(jsonPath("$[1].assessment.score").value(20));
+        assertEquals(new ProblemAssessment(5, 5, 5, 5), newJournal().list().getLast().assessment());
+    }
+
+    @Test
+    void rejectsInvalidRatingsAndMissingProblemsWithoutChangingSavedData() throws Exception {
+        journal.create("one", "Late buses", "").orElseThrow();
+        var original = new ProblemAssessment(1, 2, 3, 4);
+        journal.saveAssessment("one", original).orElseThrow();
+
+        for (String invalid : List.of("0", "6", "2.5", "2.0", "\"2\"", "true", "null", "4294967298")) {
+            String body = RATINGS.replace("\"frequency\":2", "\"frequency\":" + invalid);
+            api.perform(put("/api/problems/assessment").queryParam("problemId", "one")
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        api.perform(put("/api/problems/assessment").queryParam("problemId", "one")
+                        .contentType(MediaType.APPLICATION_JSON).content(RATINGS.replace("\"dissatisfaction\":4,", "")))
+                .andExpect(status().isBadRequest());
+        api.perform(put("/api/problems/assessment").queryParam("problemId", "unknown")
+                        .contentType(MediaType.APPLICATION_JSON).content(RATINGS))
+                .andExpect(status().isNotFound());
+
+        assertEquals(List.of(original), newJournal().list().stream().map(Problem::assessment).toList());
     }
 
     @Test

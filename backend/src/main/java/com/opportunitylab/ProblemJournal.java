@@ -66,6 +66,22 @@ class ProblemJournal {
         return newestFirst(problems);
     }
 
+    synchronized Optional<ProblemAssessment> saveAssessment(String id, ProblemAssessment assessment) throws IOException {
+        var problems = readProblems();
+        for (int index = 0; index < problems.size(); index++) {
+            var problem = problems.get(index);
+            if (problem.id().equals(id)) {
+                if (!assessment.equals(problem.assessment())) {
+                    problems.set(index, new Problem(problem.id(), problem.title(), problem.description(),
+                            problem.createdAt(), assessment));
+                    writeProblems(problems);
+                }
+                return Optional.of(assessment);
+            }
+        }
+        return Optional.empty();
+    }
+
     private static List<Problem> newestFirst(List<Problem> problems) {
         // The stable sort keeps later insertions first when timestamps are equal.
         return problems.reversed().stream().sorted(NEWEST_FIRST).toList();

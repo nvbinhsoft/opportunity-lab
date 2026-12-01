@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { loadProblems, readLegacyProblems, saveProblem } from '../.vite/test/problemJournal.js'
+import { loadProblems, readLegacyProblems, saveAssessment, saveProblem } from '../.vite/test/problemJournal.js'
 
 const first = { id: 'first', title: 'Late buses', description: 'No real-time updates.', createdAt: 10 }
 const second = { id: 'second', title: 'Bike parking', description: '', createdAt: 11 }
+const ratings = { severity: 1, frequency: 2, willingnessToPay: 3, dissatisfaction: 4 }
+const assessment = { ...ratings, score: 10 }
 const prefix = 'opportunity-lab:problem:'
 
 function legacyStorage(records) {
@@ -92,5 +94,36 @@ test('the client sends problem fields and the save key, and surfaces a failed sa
     assert.equal(options.method, 'POST')
     assert.equal(options.headers['Idempotency-Key'], first.id)
     assert.deepEqual(JSON.parse(options.body), { title: first.title, description: first.description })
+  }
+})
+
+test('the client loads assessed and unassessed problems together', async (context) => {
+  const problems = [second, { ...first, assessment }]
+  const responses = [Response.json(problems), Response.json([{ ...first, assessment: { ...assessment, score: 99 } }])]
+  context.mock.method(globalThis, 'fetch', async () => responses.shift())
+  const signal = new AbortController().signal
+
+  assert.deepEqual(await loadProblems(signal), problems)
+  await assert.rejects(loadProblems(signal), /Invalid Problem Journal response/)
+})
+
+test('assessment saves send the same ratings on retry and surface invalid confirmations', async (context) => {
+  const responses = [
+    new Response(null, { status: 500 }),
+    Response.json({ ...assessment, severity: '1' }),
+    Response.json(assessment),
+  ]
+  const fetch = context.mock.method(globalThis, 'fetch', async () => responses.shift())
+  const id = 'old/id + #?'
+
+  await assert.rejects(saveAssessment(id, ratings), /request failed \(500\)/)
+  await assert.rejects(saveAssessment(id, ratings), /Invalid assessment response/)
+  assert.deepEqual(await saveAssessment(id, ratings), assessment)
+  for (const { arguments: [url, options] } of fetch.mock.calls) {
+    const endpoint = new URL(url, 'http://localhost')
+    assert.equal(endpoint.pathname, '/api/problems/assessment')
+    assert.equal(endpoint.searchParams.get('problemId'), id)
+    assert.equal(options.method, 'PUT')
+    assert.deepEqual(JSON.parse(options.body), ratings)
   }
 })

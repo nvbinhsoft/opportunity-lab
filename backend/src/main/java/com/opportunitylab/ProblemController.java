@@ -7,9 +7,11 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -64,6 +66,25 @@ class ProblemController {
             problems.add(new Problem(id, title, description, createdAt.longValue()));
         }
         return journal.importLegacy(problems);
+    }
+
+    @PutMapping("/assessment")
+    ProblemAssessment saveAssessment(@RequestParam("problemId") String problemId, @RequestBody JsonNode request)
+            throws IOException {
+        var assessment = new ProblemAssessment(
+                requiredRating(request, "severity"), requiredRating(request, "frequency"),
+                requiredRating(request, "willingnessToPay"), requiredRating(request, "dissatisfaction"));
+        return journal.saveAssessment(problemId, assessment)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Problem not found."));
+    }
+
+    private static int requiredRating(JsonNode request, String field) {
+        JsonNode value = request.path(field);
+        if (!value.isIntegralNumber() || !value.canConvertToInt()
+                || value.intValue() < ProblemAssessment.MIN_RATING || value.intValue() > ProblemAssessment.MAX_RATING) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, field + " must be an integer from 1 to 5.");
+        }
+        return value.intValue();
     }
 
     private static String requiredText(JsonNode request, String field) {

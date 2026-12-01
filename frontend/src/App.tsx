@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { loadProblems, saveProblem } from './problemJournal'
-import type { Problem } from './problemJournal'
+import type { Assessment, Problem } from './problemJournal'
+import ProblemAssessment from './ProblemAssessment'
 
 type JournalState = { status: 'loading' | 'error' } | { status: 'ready'; problems: Problem[] }
 type SaveAttempt = { id: string; title: string; description: string }
@@ -54,7 +55,9 @@ export default function App() {
         : { id: crypto.randomUUID(), title: trimmedTitle, description: trimmedDescription }
       saveAttempt.current = attempt
       const problem = await saveProblem(attempt.title, attempt.description, attempt.id)
-      setJournal({ status: 'ready', problems: [problem, ...journal.problems.filter((entry) => entry.id !== problem.id)] })
+      setJournal((current) => current.status === 'ready'
+        ? { status: 'ready', problems: [problem, ...current.problems.filter((entry) => entry.id !== problem.id)] }
+        : current)
       saveAttempt.current = null
       setTitle('')
       setDescription('')
@@ -63,6 +66,15 @@ export default function App() {
     } catch {
       setFeedback('save-error')
     }
+  }
+
+  function updateAssessment(problemId: string, assessment: Assessment) {
+    setJournal((current) => current.status === 'ready'
+      ? {
+        status: 'ready',
+        problems: current.problems.map((problem) => problem.id === problemId ? { ...problem, assessment } : problem),
+      }
+      : current)
   }
 
   return (
@@ -144,7 +156,12 @@ export default function App() {
                 {journal.problems.map((problem) => (
                   <li key={problem.id}>
                     <h3>{problem.title}</h3>
-                    {problem.description && <p>{problem.description}</p>}
+                    {problem.description && <p className="problem-description">{problem.description}</p>}
+                    <ProblemAssessment
+                      problemId={problem.id}
+                      assessment={problem.assessment}
+                      onSaved={(assessment) => updateAssessment(problem.id, assessment)}
+                    />
                   </li>
                 ))}
               </ol>
