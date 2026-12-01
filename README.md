@@ -48,9 +48,12 @@ Run each command from its listed directory. The tests run independently of the d
 | Directory | Command | What it checks or builds |
 | --- | --- | --- |
 | `frontend/` | `npm test` | Journal API requests, legacy records, and handling failed loads and saves |
+| `frontend/` | `npm run test:browser` | Journal and assessment workflows, retry after a lost response, legacy migration, and persistence across a backend restart |
 | `frontend/` | `npm run typecheck` | TypeScript types |
 | `frontend/` | `npm run build` | Type checks and production frontend build |
-| `backend/` | `./gradlew test` | Journal API, validation, disk persistence, ordering, concurrent saves, and application startup |
+| `backend/` | `./gradlew test` | Journal and assessment APIs, validation, disk failure recovery, concurrent writes, and application startup |
 | `backend/` | `./gradlew clean test build` | Clean backend test run and build |
+
+For the browser suite, use JDK 21 on your `PATH` and install Chromium once with `npx playwright install chromium` from `frontend/`. To use an existing Google Chrome installation, run `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm run test:browser`. Each invocation builds its own copies of both apps, starts backend processes on loopback, and gives each test a temporary journal. Results and failure traces are in `frontend/.vite/playwright/run-*/results/`.
 
 The repository includes its AI Engineering Workflow. [Repository instructions](AGENTS.md)
