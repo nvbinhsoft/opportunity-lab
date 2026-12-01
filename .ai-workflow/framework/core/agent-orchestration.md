@@ -28,6 +28,8 @@ After understanding the task and inspecting enough relevant project context, ask
 
 There is no fixed number of agents. Spawning a subagent does **not** automatically create a Git worktree or separate credentials. If safe parallel writing is unavailable, use sequential tasks or one agent. Briefly record the reason for the execution choice; do not ask the user to choose an agent count unless the decision has a material impact.
 
+**Scenario ownership:** The main agent owns the integrated scenario map under [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4). Delegate applicable scenario IDs, approved expected outcomes, test boundaries and evidence needs along with each task. Workers return actual assertion/test references, level, method, environment and status for their scenarios, and propose additional coverage or report gaps; they cannot silently remove or redefine required scenarios. The coordinator resolves overlaps, verifies handoffs and covers cross-component scenarios on the integrated result. For large plans, assign relevant groups and stable scenario/case IDs rather than copying the entire plan into every invocation. Share the applicable details and actual accessible source; maintain a single authoritative map, reconcile evidence and updates after handoffs or context compaction, and never double-count overlapping cases. No fixed testing agent or mandatory test level is implied.
+
 **Before delegation:** The main agent validates the user's intended outcome and material assumptions using [`request-validation.md`](request-validation.md). A subagent may investigate an uncertainty, but should not decide an unresolved business behavior, redesign a public contract, or expand permissions on its own. Include confirmed decisions and flagged hypotheses in the handoff.
 
 **Progress visibility:** Before implementation, publish the [communication standard's](communication-standard.md#required-visibility-checkpoints-for-substantial-work) strategy checkpoint: mode, reason, planned responsibilities/dependencies and review decision. On actual launch and handoff, report the agent's identity, role, state and outcome; explain meaningful plan changes, blockers and coordinator verification. A skill read is not a launch, a handoff is not Verified, and a planned count is not an actual count. State actual counts and responsibilities at delivery, including cancelled/failed agents; count unique launched subagents, not invocations or skills.
@@ -69,7 +71,7 @@ T2 and T3 **may** run together. Once their outcomes are checked, **return to the
 
 ### Independent reviewer after integration
 
-A reviewer is a **separate read-only review pass**, ideally using a fresh subagent context running the `code-review` skill. Handoff: approved goal/criteria, actual integrated diff or exact review baseline, related code and tests, shared contracts, and expected evidence on correctness, risk, and missing test scenarios.
+A reviewer is a **separate read-only review pass**, ideally using a fresh subagent context running the `code-review` skill. Handoff: approved goal/criteria, actual integrated diff or exact review baseline, related code and tests, shared contracts, the scenario map and actual test evidence, and expected findings on correctness, risk, missing scenarios or insufficient assertions.
 
 - Check runtime support, read-only permissions, and access; **skills do not spawn agents**. If safe delegation is unavailable, use a separately authorized review session where practical, or explicitly report the review gap.
 - Reviewers may inspect sources and run authorized non-mutating checks but cannot edit, stage, commit, or grant approval to publish or release.
@@ -130,7 +132,7 @@ For substantial delegated work, return:
 - **Execution choice:** Why delegation or single-agent execution was appropriate.
 - **Task outcomes:** Actual agent identities/counts, responsibilities, what each returned; which tasks are Verified, Blocked, cancelled or unverified. Include material findings, correction owners and post-correction verification.
 - **Shared contracts and changes:** Versions/paths and changed file areas.
-- **Evidence:** Checks actually run, outputs, review findings, and environment used.
+- **Evidence:** Scenario IDs, actual test/assertion references, test levels and automated/manual methods, retained vs one-time coverage, checks actually run, statuses, outputs, review findings, and environment used.
 - **Risks:** Missing verification, conflicts, and unresolved decisions.
 - **Next step:** What the main workflow must integrate or verify, and any approval still required.
 

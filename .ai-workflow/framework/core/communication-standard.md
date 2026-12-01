@@ -69,7 +69,7 @@ The main agent must make execution understandable without asking the developer t
 |---|---|
 | **[PLAN]** | After discovery and before substantial edits or delegated execution: goal, affected areas, design choice and material assumptions, risk/approval needs, and next steps. |
 | **[STRATEGY]** | Before execution: main-only, sequential delegation, or parallel delegation; why that choice is useful/safe; planned task owners and dependencies when delegated; whether independent review is planned and why. Planned agents are not launched agents. |
-| **[TEST PLAN]** | Before substantial implementation: key observable scenarios, expected outcomes, and intended test levels. For investigation/review-only tasks, state the evidence plan instead; do not run unauthorized checks. |
+| **[TEST PLAN]** | Before substantial behavioral edits/delegation: make scenario IDs mapped to acceptance criteria, Given / When / Then, intended test level, automated/manual method and retained/one-time intent inspectable; for large plans show a grouped summary plus accessible detailed plan, critical scenarios and gaps. Follow [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4). For investigation/review-only, state the evidence plan instead; do not run unauthorized checks. |
 | **[PROGRESS]** | At meaningful milestones: completed work, current owner, next step, and changes to the plan. |
 | **[AGENT]** | After actual launch, on material blocker or handoff, and after coordinator assessment: actual name/ID, bounded responsibility, state, result or blocker, and next owner. Distinguish implementation from review/testing responsibilities. Announce parallel activity only when observed. |
 | **[CHECK]** | At significant verification: command or method, test level, actual result, and what behavior it demonstrates. Report failures or blockers before correction/retry; distinguish code defects from environment issues. |
@@ -80,13 +80,31 @@ Use short natural-language updates, for example:
 
 ```text
 [STRATEGY] Main agent implements the tightly coupled change; one separate reviewer is planned for stored-data risk.
-[TEST PLAN] Integration: restart preserves entries; unit: invalid input is rejected.
+[TEST PLAN] S1 (AC1) — Given a saved entry, when storage is reopened, then the same entry is returned. Integration, automated retained test.
+[TEST PLAN] S2 (AC2) — Given a blank title, when submitted, then reject it without changing saved entries. Integration, automated retained test.
 [AGENT] Started review-1: inspect integrated diff; read-only restrictions confirmed.
 [FINDING R1] review-1 reports a duplicate-write risk. Main agent will verify and correct it.
 [RECOVERY] Main agent corrected R1; regression test passed. Independent re-review: Not run (reason).
 ```
 
 Examples are illustrative; roles, counts, labels within agent names, and test levels come from the actual task. If restrictions are only instructional, say so; do not claim technical enforcement. If a tool cannot expose live updates, report that limitation and summarize the observed lifecycle at completion. Never invent events, expose private reasoning, or narrate every tool call. A native launch/completion log alone is not a sufficient explanation of responsibility or outcome. Maintain compact task state in working context; no new task files or logging infrastructure by default.
+
+### Show scenario coverage, not only test counts
+
+For substantial behavioral work, the final [DELIVER] evidence must map each material planned scenario (and new regression scenarios) to its actual result. For large plans, this complete mapping may be in an inspectable authorized artifact, with a grouped terminal summary as defined below. Use a compact table or equivalent lines: **Scenario ID / criterion · expected behavior · actual test level and automated/manual method · test file/method or check reference · status and what the assertion established**. Group shared commands, environment and run results below the table; identify one-time versus retained coverage and any required gaps. Keep IDs stable from the plan; indicate added, changed or inapplicable scenarios with reasons. Example (illustrative only):
+
+| Scenario / criterion | Expected behavior | Evidence | Status |
+|---|---|---|---|
+| S1 / AC1 | Reload returns saved entry | Integration, retained automated test: JournalTest.reload; assertion compares saved and loaded entry | Passed |
+| S2 / AC2 | Invalid input leaves storage unchanged | Integration, automated test planned; service unavailable | Blocked — required |
+
+In this example the overall verification is incomplete despite S1 passing. Report commands and relevant environment once, and do not invent test names or execution results. Do not present the plan as evidence; report what actually ran. Do not compress required coverage into a single statement such as “all tests passed”. A tiny edit does not need this table. See [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4) for selection and evidence rules.
+
+### Large plans: summarize without losing traceability
+
+When a full scenario map would overwhelm the terminal, show a compact [TEST PLAN] summary by behavior, criterion or risk: groups and mapped criteria, number of scenarios/cases, key Given / When / Then examples (including critical behavior), intended verification levels/methods, and planned gaps. Provide the actual accessible location of the complete plan before implementation, following the storage/authorization rules in [Quality Gates](quality-gates.md#large-scenario-plans-preserve-detail-summarize-presentation). If no such location is available, present the details in grouped user-visible sections instead. A promise to provide a plan later or an internal context the developer cannot inspect is insufficient.
+
+At [DELIVER], summarize each group's results with consistent counts for Passed / Failed / Blocked / Not run / Not applicable and identify required vs optional gaps. State whether counts represent scenarios or expanded parameterized cases; count each unique case once in the totals (including when it maps to multiple criteria). Report every failed, blocked, not-run or uncovered material scenario/case individually with ID, expected behavior, actual evidence or reason, impact and next action. Highlight critical successful evidence and any one-time-only regression coverage. Give the actual location of the complete per-scenario/case evidence, including post-fix results; do not treat aggregate counts as evidence or hide failed cases inside a partially passed group. Without accessible detailed evidence, report the limitation and do not claim full verification.
 
 For a direct code review, lead with **what is wrong, what could happen, fix now or later, and how to correct it**. Include a concrete example, affected source location, and verification status when useful. Keep acceptance-criteria matrices and exhaustive test lists for explicit requests or material uncovered gaps, not as the default output. A concise report must still disclose significant risks.
 
@@ -146,7 +164,7 @@ Do not automatically give a long tutorial to a junior engineer or assume a senio
 1. **Result:** Done, Partly done, or Blocked. Say what this applies to.
 2. **Behavior or findings:** Expected versus actual outcome; important acceptance criteria. For a bug, give the **confirmed** root cause or label it **suspected**.
 3. **Changes and execution:** Relevant files, reason, material design choice, actual main/subagent count and responsibilities (including no subagents if none), execution strategy and why, and significant handoff/correction ownership.
-4. **Testing and verification:** For meaningful changes, summarize which important behaviors and failure scenarios tests actually assert, relevant unit/integration/browser levels, commands/results/environment, and significant unverified gaps. State separate-review status explicitly: findings, disposition, correction owner, post-fix checks and re-review status. Separate initial and post-correction evidence if it matters. A test count alone isn't proof of full requirement coverage.
+4. **Testing and verification:** For substantial behavioral changes, show the scenario-to-evidence map above (grouped summary plus accessible full map for large plans), with actual assertion references, levels, automated/manual methods, statuses, commands/results/environment, and significant unverified gaps. State separate-review status explicitly: findings, disposition, correction owner, post-fix checks and re-review status. Separate initial and post-correction evidence if it matters. A test count alone isn't proof of full requirement coverage.
 5. **Limits:** Required checks not run or blocked, unresolved issues, relevant environment differences and explicitly accepted risks.
 6. **Delivery:** Local only, PR/CI/review state, merged or released—only if confirmed.
 7. **Next action:** Any needed approval, access, correction, or follow-up. Omit when none.

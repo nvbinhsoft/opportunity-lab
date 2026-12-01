@@ -36,7 +36,7 @@ Do not use for new features, unrelated explanations, documentation cleanup, or a
 - Distinguish **application code**, **test**, **environment**, **requirements**, **external dependency**, and **coordination** failures.
 - Identify impact and any material behavior/API/schema choice requiring approval. Use one agent by default; delegate a bounded independent investigation only when useful, supported, and safe.
 
-For substantial investigations or fixes, publish [PLAN], [STRATEGY] and [TEST PLAN] (or evidence plan for investigation-only) before substantial edits or delegation. State actual agent mode and why, intended reproduction/verification, and whether separate review is planned. Follow the shared communication standard; no extra task files or mandatory agents.
+For substantial investigations or fixes, publish [PLAN], [STRATEGY] and [TEST PLAN] (or evidence plan for investigation-only) before substantial edits or delegation. For an authorized substantial fix, derive stable scenario IDs from the reported defect, approved expected behavior and affected regressions; use Given / When / Then with planned test level, automated/manual method and retained/one-time intent. For extensive fixes, apply the shared large-plan rules for grouping, parameterized cases and accessible detailed evidence; individually disclose material unverified cases. Record the pre-fix reproduction separately from the desired outcome; if evidence changes the diagnosis or scope, visibly update the plan. State actual agent mode and why, intended reproduction/verification, and whether separate review is planned. Follow the shared communication standard; no extra task files or mandatory agents.
 
 ## 3. Reproduce safely (G3)
 
@@ -50,7 +50,7 @@ See [`references/reproduction-evidence-example.md`](references/reproduction-evid
 ## 4. Establish cause and make an authorized correction
 
 - Report root cause as **confirmed**, **supported but unverified**, or **unknown**, stating the evidence level.
-- For an authorized fix, change the smallest maintainable scope and preserve unrelated behavior. Add a focused regression test when appropriate.
+- For an authorized fix, change the smallest maintainable scope and preserve unrelated behavior. Add a focused retained regression test when appropriate; if only temporary/manual verification is possible, disclose the gap and reason. Do not force a testing framework or modify files for investigation-only.
 - Do not silently alter public contracts, database meaning, error semantics, or security behavior. Request any material decision before the affected change.
 - If a delegated investigation or fix reports back, the coordinator reports actual agent identity, responsibility, handoff state and verified evidence, owns integration and announces who will correct each material finding. A read-only investigator/reviewer does not edit; a subagent cannot declare the overall defect resolved.
 
@@ -71,7 +71,7 @@ Use clear English and keep the response proportional to the task:
 2. **Problem:** Reported vs observed behavior, expected result, and the triggering example.
 3. **Cause:** Confirmed, supported but unverified, or unknown; cite code or test evidence.
 4. **Change:** What was modified, or explicitly state **No files changed**.
-5. **Agent execution and verification:** For substantial work, actual agent counts/roles, strategy and reason, handoffs and correction ownership; exact checks, scenarios/assertions, statuses, relevant environment, post-fix evidence and missing checks or re-review.
+5. **Agent execution and verification:** For substantial work, actual agent counts/roles, strategy and reason, handoffs and correction ownership; for authorized substantial fixes, map the scenario IDs to actual test/assertion references, level, automated/manual method, retained/one-time coverage, statuses and commands/environment. Distinguish pre-fix reproduction from post-fix result and material missing evidence or re-review.
 6. **Delivery and next decision:** Local/PR/CI state if known; required approval or remaining blocker.
 
 Do not claim the bug is fixed solely because code was edited or a delegated agent said it finished.
