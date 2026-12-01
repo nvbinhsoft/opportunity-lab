@@ -1,41 +1,80 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { loadProblems, saveProblem } from './problemJournal'
+import type { Assessment, Problem } from './problemJournal'
+import ProblemAssessment from './ProblemAssessment'
 
-function readJournal() {
-  try {
-    return loadProblems(window.localStorage)
-  } catch {
-    return null
-  }
-}
+type JournalState = { status: 'loading' | 'error' } | { status: 'ready'; problems: Problem[] }
+type SaveAttempt = { id: string; title: string; description: string }
 
 export default function App() {
-  const [problems, setProblems] = useState(readJournal)
+  const [journal, setJournal] = useState<JournalState>({ status: 'loading' })
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [feedback, setFeedback] = useState<'title' | 'storage' | 'saved' | null>(null)
+  const [feedback, setFeedback] = useState<'title' | 'save-error' | 'saving' | 'saved' | null>(null)
   const titleInput = useRef<HTMLInputElement>(null)
+  const saveAttempt = useRef<SaveAttempt | null>(null)
+  const saving = feedback === 'saving'
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    const controller = new AbortController()
+    loadProblems(controller.signal).then(
+      (problems) => {
+        if (!controller.signal.aborted) setJournal({ status: 'ready', problems })
+      },
+      () => {
+        if (!controller.signal.aborted) setJournal({ status: 'error' })
+      },
+    )
+    return () => controller.abort()
+  }, [loadAttempt])
+
+  function retryLoad() {
+    setJournal({ status: 'loading' })
+    setLoadAttempt((attempt) => attempt + 1)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (journal.status !== 'ready' || saving) return
 
+    const trimmedTitle = title.trim()
+    const trimmedDescription = description.trim()
+    if (!trimmedTitle) {
+      setFeedback('title')
+      titleInput.current?.focus()
+      return
+    }
+
+    setFeedback('saving')
     try {
-      const result = saveProblem(window.localStorage, title, description)
-      if (result.error) {
-        setFeedback(result.error)
-        titleInput.current?.focus()
-        return
-      }
-
-      setProblems(result.problems)
+      const previous = saveAttempt.current
+      const attempt = previous?.title === trimmedTitle && previous.description === trimmedDescription
+        ? previous
+        : { id: crypto.randomUUID(), title: trimmedTitle, description: trimmedDescription }
+      saveAttempt.current = attempt
+      const problem = await saveProblem(attempt.title, attempt.description, attempt.id)
+      setJournal((current) => current.status === 'ready'
+        ? { status: 'ready', problems: [problem, ...current.problems.filter((entry) => entry.id !== problem.id)] }
+        : current)
+      saveAttempt.current = null
       setTitle('')
       setDescription('')
       setFeedback('saved')
       titleInput.current?.focus()
     } catch {
-      setFeedback('storage')
+      setFeedback('save-error')
     }
+  }
+
+  function updateAssessment(problemId: string, assessment: Assessment) {
+    setJournal((current) => current.status === 'ready'
+      ? {
+        status: 'ready',
+        problems: current.problems.map((problem) => problem.id === problemId ? { ...problem, assessment } : problem),
+      }
+      : current)
   }
 
   return (
@@ -59,6 +98,7 @@ export default function App() {
                   id="problem-title"
                   ref={titleInput}
                   required
+                  readOnly={saving}
                   value={title}
                   onChange={(event) => {
                     setTitle(event.target.value)
@@ -79,39 +119,53 @@ export default function App() {
                 <textarea
                   id="problem-description"
                   rows={4}
+                  readOnly={saving}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                 />
               </div>
 
               <div className="form-actions">
-                <button type="submit">Save problem</button>
+                <button type="submit" disabled={journal.status !== 'ready' || saving}>Save problem</button>
                 <span className="save-status" role="status">
-                  {feedback === 'saved' ? 'Problem saved.' : ''}
+                  {saving && 'Saving problem…'}
+                  {feedback === 'saved' && 'Problem saved.'}
                 </span>
               </div>
-              {feedback === 'storage' && (
-                <p className="error" role="alert">This browser couldn’t save the problem. Try again.</p>
+              {feedback === 'save-error' && (
+                <p className="error" role="alert">Couldn’t confirm the save. Try again.</p>
               )}
             </form>
           </section>
 
           <section className="saved" aria-labelledby="saved-problems-heading">
             <h2 id="saved-problems-heading">Saved problems</h2>
-            {problems === null ? (
-              <p className="empty" role="alert">This browser couldn’t load your saved problems.</p>
-            ) : problems.length === 0 ? (
+            {journal.status === 'loading' && (
+              <p className="empty" role="status">Loading saved problems…</p>
+            )}
+            {journal.status === 'error' && (
+              <div className="empty">
+                <p className="error" role="alert">Couldn’t load your saved problems.</p>
+                <button className="retry" type="button" onClick={retryLoad}>Try again</button>
+              </div>
+            )}
+            {journal.status === 'ready' && (journal.problems.length === 0 ? (
               <p className="empty">Use the form to add your first problem.</p>
             ) : (
               <ol className="problem-list" role="list">
-                {problems.map((problem) => (
+                {journal.problems.map((problem) => (
                   <li key={problem.id}>
                     <h3>{problem.title}</h3>
-                    {problem.description && <p>{problem.description}</p>}
+                    {problem.description && <p className="problem-description">{problem.description}</p>}
+                    <ProblemAssessment
+                      problemId={problem.id}
+                      assessment={problem.assessment}
+                      onSaved={(assessment) => updateAssessment(problem.id, assessment)}
+                    />
                   </li>
                 ))}
               </ol>
-            )}
+            ))}
           </section>
         </div>
       </main>

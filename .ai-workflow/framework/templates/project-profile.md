@@ -4,6 +4,8 @@
 >
 > **Initial state:** Needs repository discovery. This heading is a template, not evidence about the project. Never treat an empty field as approval.
 
+For ongoing maintenance after initialization, follow [Project Profile Maintenance](../core/project-profile-maintenance.md). **Only durable, material project changes warrant a small update**; ordinary prompts should not regenerate this file.
+
 ## How the main agent initializes or refreshes this profile
 
 1. Read the root `README.md`, relevant `CONTRIBUTING.md`, existing local AI instructions, architecture/ADRs, API contracts, source layout, build scripts, test configuration, and safe Git metadata. **Inspect selectively; don't crawl unrelated files or reveal secret contents.**
@@ -59,7 +61,7 @@ Only mark **Verified** after executing the check in an approved environment and 
 
 - **Selected provider and instruction file:** Not yet confirmed.
 - **Relevant skill discovery path:** Not yet confirmed.
-- **Subagent capability:** Not verified. Do not assume available.
+- **Subagent capability:** Session-specific; not verified here. During initialization report configured / current-session available / execution-probe status in the user-facing result per `.ai-workflow/framework/core/runtime-capability-check.md`. Do **not** commit volatile user-machine settings or label this project profile as proof of delegation in a future session.
 - **Parallel work isolation:** Not verified. Use single/sequential work until demonstrated safe.
 - **Handoffs:** Main agent creates them when delegation is worthwhile; see `.ai-workflow/framework/core/agent-orchestration.md` and `.ai-workflow/framework/templates/agent-handoff-template.md`.
 

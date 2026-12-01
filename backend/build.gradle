@@ -9,6 +9,11 @@ version = '0.1.0-SNAPSHOT'
 
 description = 'Opportunity Lab backend starter'
 
+def browserTestBuildDirectory = providers.gradleProperty('browserTestBuildDirectory')
+if (browserTestBuildDirectory.isPresent()) {
+    layout.buildDirectory.set(file(browserTestBuildDirectory.get()))
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -19,11 +24,27 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    mockitoAgent {
+        canBeConsumed = false
+    }
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false }
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+    jvmArgumentProviders.add({ ["-javaagent:${configurations.mockitoAgent.singleFile}"] } as CommandLineArgumentProvider)
+}
+
+tasks.register('prepareBrowserTestBackend', org.springframework.boot.gradle.tasks.bundling.BootJar) {
+    mainClass = 'com.opportunitylab.BrowserTestBackend'
+    targetJavaVersion = java.targetCompatibility
+    classpath(sourceSets.main.runtimeClasspath, sourceSets.test.output)
+    destinationDirectory = layout.buildDirectory.dir('browser-test')
+    archiveFileName = 'backend.jar'
 }

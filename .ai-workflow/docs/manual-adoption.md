@@ -84,7 +84,7 @@ For Claude Code or Gemini CLI, change only the skill destination and entry file 
 
 Open a **fresh coding-agent session inside the application root**, then use this short prompt:
 
-> Initialize the AI Engineering Workflow for this repository. Inspect existing project documentation, source code, and build/test configuration. Create or refresh `.ai-workflow/project-profile.md` from the template using observed evidence. Do not modify application code or access external services. Report only material unknown policies that need my decision.
+> Initialize the AI Engineering Workflow for this repository. Inspect existing project documentation, source code, and build/test configuration. Check the selected coding provider's **current-session subagent capability** using safe, read-only inspection; report configured, available, and execution-verified separately. Do not spawn subagents or modify provider settings during this check without my separate approval. Create or refresh `.ai-workflow/project-profile.md` from verified repository facts. Do not modify application code or access external services. Report only material unknown policies that need my decision.
 
 The main agent should:
 
@@ -92,9 +92,18 @@ The main agent should:
 2. Inspect the root `README.md`, relevant `CONTRIBUTING.md`, architecture documents, API contracts, local module instructions, build/test configuration, and safe Git state **selectively**.
 3. Populate `.ai-workflow/project-profile.md` with verified or explicitly labeled unverified facts and actual source paths. The developer is **not asked to fill template fields**.
 4. Preserve existing project decisions and changes; do not access secrets, start services, run migrations, or make external requests without appropriate authorization.
-5. Ask only for missing material decisions that block the requested work; report nonblocking unknowns as such.
+5. Identify the **actual active provider** and follow [Runtime Capability Check](../framework/core/runtime-capability-check.md): inspect relevant accessible nonsecret config, the session's delegation tools, and restrictions. **Do not treat agent or skill files as proof of live delegation.** Report configuration, session availability, and an optional execution probe separately; don't automatically spawn or configure agents.
+6. Ask only for missing material decisions that block the requested work; report nonblocking unknowns as such.
 
 If the request is investigation-only or review-only, do not silently create or update files. The first-run command above explicitly authorizes the local profile document change, not application code changes.
+
+### Claude Code: dynamic subagents without agent files
+
+Claude Code's `Agent` tool supports **dynamically selected subagents** for exploration, frontend/backend implementation, independent review, and testing. The main agent chooses how many are useful based on the task, supplies the relevant shared skill and handoff instructions, coordinates safe file ownership or worktree isolation, and integrates their results. **Do not install a fixed set of `.claude/agents/` role files** for this workflow; the shared `.claude/skills/` and `CLAUDE.md` are sufficient instructions when the native delegation tool and permissions are available.
+
+For example, a large full-stack feature may use two parallel bounded implementation agents after its API contract is settled, then a separate read-only reviewer after integration. For small tasks, one main agent is enough. Claude's experimental agent teams and its separately documented scripted dynamic workflows are optional advanced mechanisms; neither is required for our normal orchestration.
+
+For independent review, ensure the selected worker's **actual tools are read-only**, rather than relying only on a prompt prohibition. Built-in Explore may suffice for static code review; otherwise report the limitation or use an explicitly authorized restricted reviewer. Avoid putting parallel writers in the same files and ensure a reviewer sees the actual working-tree changes, including uncommitted ones. Report actual delegation, permissions and missing review checks. Never automatically edit `~/.claude/settings.json`. See [Tool Compatibility](tool-compatibility.md).
 
 ## Everyday usage: short prompts, ticket-first
 
@@ -120,6 +129,26 @@ If information is missing, look in the ticket and code before asking. If a mater
 5. For updates, compare new framework `framework/`, `docs/`, provider entry, and skill files with existing copies **before merging**. Do not overwrite AI-maintained project profiles, task decisions, or local rules.
 
 The framework Git repository is the canonical source for shared instructions and examples. Each application owns its project facts, tickets, source code, and actual tool permissions. Jira/MCP integration is optional future work; it is not required for adoption.
+
+### Update an existing application after a framework release
+
+Updating is a **reviewed sync**, not first-time installation. From a directory containing both repositories (adjust paths as needed):
+
+```bash
+SOURCE=./ai-engineering-workflow
+TARGET=./opportunity-lab
+
+# Protect existing work and compare before overwriting shared instructions.
+git -C "$TARGET" status --short
+diff -qr "$SOURCE/framework" "$TARGET/.ai-workflow/framework" || true
+diff -qr "$SOURCE/docs" "$TARGET/.ai-workflow/docs" || true
+diff -qr "$SOURCE/skills" "$TARGET/.agents/skills" || true
+diff -u "$SOURCE/framework/providers/codex/AGENTS.md" "$TARGET/AGENTS.md" || true
+```
+
+Review differences, then **copy or merge only shared instructions**. Preserve app-specific customizations and any nested instructions; never blindly replace an existing root `AGENTS.md`. **Do not overwrite `.ai-workflow/project-profile.md`**: the generated profile belongs to the application. Review the final application diff and refresh materially stale profile entries separately. Restart the coding-agent session to test whether the updated instructions are loaded.
+
+For Claude Code or Gemini CLI, use the appropriate provider entry and skills directory.
 
 ## Which AI workflow files belong in Git?
 

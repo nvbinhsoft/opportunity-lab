@@ -8,6 +8,8 @@
 .gradle/
 **/build/
 **/out/
+/backend/data/
+/data/
 
 # Node / Vite
 **/node_modules/

@@ -8,6 +8,7 @@
 
 - **Task ID / role:**
 - **Goal and independently checkable acceptance criteria:**
+- **Relevant scenario IDs and expected behavior:** Given / When / Then, planned test levels/methods, and evidence needed; only for applicable work.
 - **Inputs:** Ticket/requirements, approved API or data contract and version/path, relevant source files. Distinguish confirmed requirements from user-reported hypotheses and unresolved decisions; do not delegate an unapproved business choice.
 - **Project context to carry forward:** Relevant README/module instructions, conventions, tests and environment constraints. Do not assume the subagent inherits the main agent's context or active skill.
 
@@ -29,7 +30,7 @@
 
 - **Outcome:** Reported / Blocked (the coordinator alone may mark Verified).
 - **Changed files or read-only findings:** Paths, relevant diff/lines.
-- **Acceptance criteria addressed:** Evidence for each relevant criterion.
+- **Acceptance criteria addressed:** Evidence for each relevant criterion; map applicable scenario IDs to actual assertion/test or check reference, level, automated/manual method, retained/one-time coverage, status and gaps. Propose new scenarios when evidence warrants; do not silently change approved expected behavior.
 - **Checks actually run:** Exact command, environment, Passed / Failed / Blocked / Not run / Not applicable.
 - **Risks, assumptions, proposed contract changes, and approvals needed:**
 

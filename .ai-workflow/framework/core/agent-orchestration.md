@@ -20,15 +20,19 @@ After understanding the task and inspecting enough relevant project context, ask
 
 1. Are there genuinely independent work items, or would a separate investigation/review provide useful evidence?
 2. Are requirements and any shared API/data contracts clear enough for each task?
-3. Does the selected coding tool actually support the needed subagents and approved tool access?
+3. Does this **current session** actually expose the required subagent tools with appropriate permissions? Follow [Runtime Capability Check](runtime-capability-check.md) rather than assuming installation/configuration or a previous session proves live support.
 4. Can file ownership and workspaces be managed without conflicting concurrent edits?
 5. Is the expected improvement in quality or elapsed time worth the coordination and token cost?
 
-**Use one agent** for small changes, tightly connected work, unclear contracts, unsupported subagents, or unhelpful delegation. **Use read-only delegation** for an independent investigation or review when it adds value. **Consider parallel writers** only for independent components with agreed contracts and verified isolation or non-overlapping file ownership.
+**Use one implementation agent** for small changes, tightly connected work, unclear contracts, unsupported subagents, or unhelpful delegation. For medium-risk behavioral changes, request an additional read-only reviewer after integration when safe subagents are supported; high-risk tasks require independent review for the default full-verification gate. **Consider parallel writers** only for independent components with agreed contracts and verified isolation or non-overlapping file ownership. Reviewer delegation is a verification choice, not a requirement to split every feature implementation.
 
 There is no fixed number of agents. Spawning a subagent does **not** automatically create a Git worktree or separate credentials. If safe parallel writing is unavailable, use sequential tasks or one agent. Briefly record the reason for the execution choice; do not ask the user to choose an agent count unless the decision has a material impact.
 
+**Scenario ownership:** The main agent owns the integrated scenario map under [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4). Delegate applicable scenario IDs, approved expected outcomes, test boundaries and evidence needs along with each task. Workers return actual assertion/test references, level, method, environment and status for their scenarios, and propose additional coverage or report gaps; they cannot silently remove or redefine required scenarios. The coordinator resolves overlaps, verifies handoffs and covers cross-component scenarios on the integrated result. For large plans, assign relevant groups and stable scenario/case IDs rather than copying the entire plan into every invocation. Share the applicable details and actual accessible source; maintain a single authoritative map, reconcile evidence and updates after handoffs or context compaction, and never double-count overlapping cases. No fixed testing agent or mandatory test level is implied.
+
 **Before delegation:** The main agent validates the user's intended outcome and material assumptions using [`request-validation.md`](request-validation.md). A subagent may investigate an uncertainty, but should not decide an unresolved business behavior, redesign a public contract, or expand permissions on its own. Include confirmed decisions and flagged hypotheses in the handoff.
+
+**Progress visibility:** Before implementation, publish the [communication standard's](communication-standard.md#required-visibility-checkpoints-for-substantial-work) strategy checkpoint: mode, reason, planned responsibilities/dependencies and review decision. On actual launch and handoff, report the agent's identity, role, state and outcome; explain meaningful plan changes, blockers and coordinator verification. A skill read is not a launch, a handoff is not Verified, and a planned count is not an actual count. State actual counts and responsibilities at delivery, including cancelled/failed agents; count unique launched subagents, not invocations or skills.
 
 ## 3. Plan and track delegated tasks
 
@@ -64,6 +68,15 @@ The main workflow first approves a shared API contract (**T1**). The delegated t
 | **T3 — Frontend form and tests** | T1 | Frontend subagent | API contract approved |
 
 T2 and T3 **may** run together. Once their outcomes are checked, **return to the main workflow**. The main agent then integrates the feature (**T4**), runs the required checks, and may delegate an independent review (**T5**) if useful. **T4 and T5 are not prerequisites for returning the original implementation task graph**; the parent workflow coordinates them at the appropriate stage. A reviewer returns evidence-backed findings, not automatic approval or fixes.
+
+### Independent reviewer after integration
+
+A reviewer is a **separate read-only review pass**, ideally using a fresh subagent context running the `code-review` skill. Handoff: approved goal/criteria, actual integrated diff or exact review baseline, related code and tests, shared contracts, the scenario map and actual test evidence, and expected findings on correctness, risk, missing scenarios or insufficient assertions.
+
+- Check runtime support, read-only permissions, and access; **skills do not spawn agents**. If safe delegation is unavailable, use a separately authorized review session where practical, or explicitly report the review gap.
+- Reviewers may inspect sources and run authorized non-mutating checks but cannot edit, stage, commit, or grant approval to publish or release.
+- The coordinator verifies reported findings, records a short finding ID and impact, announces the decision and correction owner, directs focused corrections, and re-runs impacted checks; re-review affected areas when material rather than repeating an unlimited full review cycle. Report whether the affected scope was independently re-reviewed, self-checked only, or not checked and why. A delegated read-only reviewer must return findings to the coordinator and must not apply the correction.
+- Record actual reviewer state and result separately from implementation verification. **Not run** is not the same as **Passed**; follow the risk-specific gate in `quality-gates.md`.
 
 ## 4. Before starting an agent
 
@@ -117,9 +130,9 @@ For a failed agent, failing test, tool outage, conflicting result, or contract c
 For substantial delegated work, return:
 
 - **Execution choice:** Why delegation or single-agent execution was appropriate.
-- **Task outcomes:** What each agent returned; which tasks are Verified, Blocked, or unverified.
+- **Task outcomes:** Actual agent identities/counts, responsibilities, what each returned; which tasks are Verified, Blocked, cancelled or unverified. Include material findings, correction owners and post-correction verification.
 - **Shared contracts and changes:** Versions/paths and changed file areas.
-- **Evidence:** Checks actually run, outputs, review findings, and environment used.
+- **Evidence:** Scenario IDs, actual test/assertion references, test levels and automated/manual methods, retained vs one-time coverage, checks actually run, statuses, outputs, review findings, and environment used.
 - **Risks:** Missing verification, conflicts, and unresolved decisions.
 - **Next step:** What the main workflow must integrate or verify, and any approval still required.
 
