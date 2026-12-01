@@ -22,6 +22,8 @@
 | **G5 — Authorized delivery and release** (after G4 / PR and release boundaries) | **For PR creation/update:** that specific remote action is authorized and its target is safe. **For merge/release:** required CI, review, owner approvals, policy, and tool protections have passed | Requested remote action; branch/PR identifiers; CI and review status; approval/permission evidence; rollback steps where required | Hand off locally or report a PR as pending. Never infer merge or release permission from PR creation or green CI |
 | **G6 — Improve** (after outcome) | Task status and limitations accurately reported; meaningful reusable lesson identified if warranted | Brief evaluation, failure note, or candidate framework change | Avoid generating new process files or skills without evidence of repeated need |
 
+**Project-profile freshness (implementation tasks):** During the integrated diff review at G4, apply [Project Profile Maintenance](project-profile-maintenance.md). Check whether lasting architecture, dependency, command, contract-source, or policy changes made the project profile materially stale. Update only affected entries when authorized, or report the separate documentation gap. Do not regenerate the profile for routine tasks; read-only work must not edit it. This check does not turn an unrun test into a pass or grant new permissions.
+
 **Task-specific applicability:** For read-only investigation, G4 means the conclusion is supported by inspected evidence and uncertainty is explicit; automated tests may not apply. For small documentation edits, a reviewed diff and relevant formatting check may be sufficient. G5 may not apply to a local-only task, but its restrictions apply if a remote action is requested.
 
 **Request validation checkpoint:** Before G2, apply [`request-validation.md`](request-validation.md). If an issue proposes a specific fix without evidence (e.g., “add a cache because the database is slow”), investigate the cause first. If a material contradiction remains, confirm the user's intended behavior or design **before** implementing the disputed change. This is not a new mandatory gate for every typo or short prompt.
@@ -33,8 +35,12 @@ The following are **defaults for deciding what to check**, not a substitute for 
 | Risk | Typical work | Minimum useful verification | When to add more |
 |---|---|---|---|
 | **Low** | Documentation, private refactor with no behavior change, narrow config edit | Inspect changed diff and scope; run relevant lint/format or targeted check if safely available | Tests if a real behavior or configuration path changed |
-| **Medium** | New endpoint/UI behavior, routine bug fix, internal integration | Trace acceptance criteria to evidence; run focused automated tests plus applicable build/static checks; examine relevant cross-component behavior | Integration tests, contract checks, or independent review when interfaces and dependencies cross boundaries |
-| **High** | Auth, payments, personal data, persistent migrations, security permissions, production operations, major public contracts | Relevant automated tests and negative cases, integration/contract checks, production-like parity when risk depends on it, and independent review where the project requires it | Release rehearsal, rollback validation, load/security checks, or explicit owner sign-off per project policy |
+| **Medium** | New endpoint/UI behavior, routine bug fix, internal integration | Derive important positive/negative test scenarios, run focused tests/build checks, self-review, and request a separate read-only review for behavioral implementation when safe subagents are available | Integration/browser/contract checks where needed; disclose unavailable independent review |
+| **High** | Auth, payments, personal data, persistent migrations, security permissions, production operations, major public contracts | Risk-based positive/negative tests, integration/contract checks, production-like parity where relevant, self-review **and a required separate independent review** | Release rehearsal, rollback validation, load/security checks, or explicit owner sign-off per project policy |
+
+**Test design (G2 → G4):** Before substantial feature code, derive a small scenario map from approved criteria: important happy paths, invalid/boundary inputs, recovery, data state/persistence, concurrency, and integration boundaries as applicable. Identify expected observable outcomes and appropriate test levels. At G4, inspect **what assertions prove**, not merely whether a test runner exited successfully. Keep scenarios in working context by default.
+
+**Review strategy:** The implementation agent always self-reviews its diff, failure paths, tests, and acceptance criteria. For a medium-risk behavioral change, **request an independent read-only review by default when safe subagents are supported**. High-risk changes require separate review to satisfy G4; if unavailable, record it as **Not run / Blocked** as appropriate and keep full verification pending unless project policy permits a specifically approved exception. Low-risk changes normally do not need a separate reviewer. The main agent owns correction, re-verification, and accurate actual-agent reporting. A skill is not an independent agent.
 
 **Independent review** means a genuinely separate review pass or reviewer with access to the relevant evidence. It is not automatically achieved by asking the same agent to declare its own work independent. A reviewer reports findings; it does not silently approve policy exceptions.
 
@@ -67,9 +73,9 @@ Keep the report short for small tasks. For meaningful changes, include:
 
 - **Result:** Done / Partly done / Blocked, and what that applies to.
 - **Behavior:** Expected and actual outcome, mapped to important acceptance criteria.
-- **Evidence:** Checks and exact commands actually run, results, and environment.
-- **Scope:** Files changed, notable design decisions, unrelated changes preserved.
-- **Limits:** Missing or blocked checks, unresolved findings, relevant environment differences, accepted risk exceptions if any.
+- **Evidence:** The main scenarios and what their assertions demonstrate, chosen test levels, actual commands/results/environment, and material unverified scenarios.
+- **Scope:** Files changed, notable design decisions, actual agent strategy/count, unrelated changes preserved.
+- **Review and limits:** Self-review and separate-review status/findings, missing or blocked checks, relevant environment differences, accepted risk exceptions if any.
 - **Delivery:** Local only / PR open / CI pending or passed / review approved / merged / released — only what was confirmed.
 - **Next decision:** Approval, a different environment, follow-up work, or no action needed.
 

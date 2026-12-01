@@ -36,7 +36,8 @@ Prioritize risks relevant to the change:
 - Compatibility: API/events/data formats, migrations, and consumers of changed behavior.
 - Data and concurrency: transactions, ordering, pagination, idempotency, and races where relevant.
 - Security/privacy: access control, unsafe input, secrets, and sensitive data.
-- Verification: missing meaningful tests, environment mismatches, or claims unsupported by evidence.
+- Verification: challenge the **test design**, not only green results. Trace key behavior to actual assertions and suitable unit/integration/browser levels. Check material missing negative/boundary cases, failure/recovery, malformed state, concurrency, and contract boundaries as relevant. Distinguish important gaps from optional hardening; the number of passing tests does not establish coverage.
+- Verification evidence: missing meaningful tests, environment mismatches, or claims unsupported by evidence.
 - Performance and maintainability: **only when a concrete impact** is explainable.
 
 Do not manufacture findings to satisfy a checklist. A style preference without an important consequence is normally not an actionable defect.
@@ -65,6 +66,7 @@ Use [`references/actionable-finding-example.md`](references/actionable-finding-e
 ## 5. Report to the correct owner
 
 - In a delegated review, return findings and evidence **to the coordinator**, which decides corrections and owns overall G4 verification. Do not mark the overall feature Verified.
-- In a direct user review, start with the verdict, then list actionable findings ordered by severity, their evidence/confidence, a test or correction, and meaningful gaps.
-- Record actual checks as **Passed / Failed / Blocked / Not run / Not applicable**, including environment. A static review does not imply tests ran.
+- In a direct user review, lead with the **delivery decision** (for example, “Fix one issue before delivery; the other can wait”). For each actionable finding, explain in simple language **the problem, its user-visible impact (with an example when helpful), fix-now/fix-later priority, recommended correction, and evidence**. Include severity and confidence.
+- Keep default reports **concise and action-oriented**. Review all relevant requirements and tests internally, but do not output a full acceptance-criteria matrix, every test assertion, or long execution logs unless requested, required by project policy, or needed to explain a significant coverage gap. Do not hide important findings for brevity.
+- Record actual checks as **Passed / Failed / Blocked / Not run / Not applicable**, including environment and which significant behavior test assertions actually cover. A static review does not imply tests ran.
 - State review scope, baseline, unavailable evidence, possible pre-existing issues, and whether any changes were made. When no actionable finding exists, say so; it is not a proof of zero defects.

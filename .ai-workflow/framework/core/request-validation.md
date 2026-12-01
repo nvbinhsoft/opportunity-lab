@@ -46,6 +46,16 @@ For small tasks, keep this reasoning in working context; **no mandatory prompt r
 
 Uncertainty that could change **visible product behavior, money/data meaning, customer impact, public API, security/privacy, persistence, architecture, dependency/cost, destructive effects, or permissions**. An approval already given for the exact choice does not need to be repeated. A material conflict with source evidence warrants a concise challenge, not automatic rejection.
 
+### Communicate important implementation trade-offs
+
+When the outcome is clear but the implementation is open, check whether plausible choices have **materially different user-visible consequences** (for example, persistence across a page refresh versus across devices or backend restarts). Read existing product scope and contracts first.
+
+- If the difference materially changes behavior, a public contract, security/privacy, durability, cost, or architecture, explain the smallest realistic options, recommend one, and ask **one focused question before the affected implementation**.
+- If the choice is safe, local, reversible, and within documented scope, proceed without an approval ceremony but **state the approach and important limitation** in the short plan or completion report.
+- Do not ask for approval for every unspecified internal detail.
+
+**Example — Problem Journal:** “Entries survive refresh” does not establish backend or cross-device durability. Browser storage may be acceptable for an explicitly browser-local personal MVP; disclose that switching browsers or clearing site data affects access. If broader durability is materially plausible and unresolved, recommend an option and confirm its scope.
+
 ## 4. Ask focused questions that are easy to answer
 
 If a decision is blocked, send a short **decision check**, not a long questionnaire:

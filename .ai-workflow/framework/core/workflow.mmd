@@ -18,7 +18,16 @@ flowchart TD
     J --> K
     K -->|No| X
     K -->|Yes| L["INTEGRATE<br/>Combine findings/changes; check scope"]
-    L --> M["5. VERIFY<br/>Acceptance criteria · evidence · risks"]
+    L --> SR["SELF-REVIEW<br/>Integrated diff · failure paths · assertions"]
+    SR --> IR{"Independent review needed<br/>by risk/policy?"}
+    IR -->|No| M["5. VERIFY<br/>Acceptance criteria · evidence · risks<br/>Durable profile freshness, if relevant"]
+    IR -->|Yes| RC{"Independent reviewer<br/>available and safe?"}
+    RC -->|No| RN["Record review gap<br/>Keep G4 pending if required"]
+    RN --> M
+    RC -->|Yes| RR["Read-only reviewer<br/>Separate context · integrated diff/tests"]
+    RR --> RF{"Important review findings?"}
+    RF -->|No| M
+    RF -->|Yes| O
     M --> N{"Required quality<br/>gate satisfied?"}
     N -->|No| O["Diagnose failure<br/>Code · test · environment · other"]
     O --> CI{"Required check blocked locally<br/>but possible only in CI?"}
@@ -55,7 +64,7 @@ flowchart TD
     classDef work fill:#e9f2ff,stroke:#366fac,color:#162d47,stroke-width:1px
     classDef done fill:#e7f5eb,stroke:#39835b,color:#173b27,stroke-width:1px
     classDef stop fill:#fbe8e8,stroke:#b65d5d,color:#532020,stroke-width:1px
-    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y decision
-    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB work
+    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y,IR,RC,RF decision
+    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB,SR,RR,RN work
     class A,AB done
     class X stop

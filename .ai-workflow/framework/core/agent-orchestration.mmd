@@ -24,7 +24,7 @@ flowchart TD
     J -->|No| N["Verify returned task outcomes<br/>Unlock dependent tasks"]
     N --> O{"Required delegated tasks<br/>still incomplete?"}
     O -->|Yes| E
-    O -->|No| R([Return outcomes and evidence<br/>to main workflow for integration])
+    O -->|No| R([Return outcomes and evidence<br/>to main workflow for integration<br/>Then consider separate review])
 
     S --> R
 

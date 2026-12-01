@@ -61,6 +61,20 @@ For an **approval-requiring decision**, state:
 
 An approval request is **not itself an approval**. Follow the authority and tool restrictions in `decision-authority.md`.
 
+### Visible checkpoints and evidence, without noise
+
+For meaningful implementations, publish **brief terminal-visible updates at real milestones**, where the coding tool supports them. Do not narrate every command or private reasoning:
+
+1. **DISCOVER / PLAN:** After inspecting requirements and source, explain the proposed approach, material trade-offs, affected parts, and verification approach before editing.
+2. **EXECUTION STRATEGY:** State one/sequential/multiple implementation agents and why, plus whether a separate review is planned. Report the **actual** launched agents and their roles; a skill file is not an agent.
+3. **TEST DESIGN / VERIFY:** Describe important scenarios and intended unit/integration/browser checks. If a check fails or is blocked, explain the observed failure and next step before retrying.
+4. **REVIEW / RECOVERY:** Report whether a genuinely separate read-only reviewer was launched; surface material findings and the correction/check decision.
+5. **DELIVER:** Explain feature behavior, what tests actually asserted, significant checks/results/environment, independent-review status, remaining gaps, and delivery state.
+
+These are **meaningful checkpoints**, not mandatory chatter for every tiny change. Skip redundant updates and don't make unsupported claims of tool capabilities, agent launches, or verification. Prefer “One implementation agent; independent reviewer requested because this feature writes stored data” over “Working on it.”
+
+For a direct code review, lead with **what is wrong, what could happen, fix now or later, and how to correct it**. Include a concrete example, affected source location, and verification status when useful. Keep acceptance-criteria matrices and exhaustive test lists for explicit requests or material uncovered gaps, not as the default output. A concise report must still disclose significant risks.
+
 ## 4. Use consistent status vocabulary
 
 Different statuses answer different questions. Keep them separate.
@@ -117,7 +131,7 @@ Do not automatically give a long tutorial to a junior engineer or assume a senio
 1. **Result:** Done, Partly done, or Blocked. Say what this applies to.
 2. **Behavior or findings:** Expected versus actual outcome; important acceptance criteria. For a bug, give the **confirmed** root cause or label it **suspected**.
 3. **Changes:** Relevant files, reason, and any material design choice.
-4. **Verification:** Actual commands/checks, status, environment, and significant test or review findings.
+4. **Testing and verification:** For meaningful changes, summarize which important behaviors and failure scenarios tests actually assert, relevant unit/integration/browser levels, commands/results/environment, and significant unverified gaps. State separate-review status explicitly. A test count alone isn't proof of full requirement coverage.
 5. **Limits:** Required checks not run or blocked, unresolved issues, relevant environment differences and explicitly accepted risks.
 6. **Delivery:** Local only, PR/CI/review state, merged or released—only if confirmed.
 7. **Next action:** Any needed approval, access, correction, or follow-up. Omit when none.

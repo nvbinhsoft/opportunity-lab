@@ -59,6 +59,8 @@ See [`references/reproduction-evidence-example.md`](references/reproduction-evid
 - Record checks precisely as **Passed / Failed / Blocked / Not run / Not applicable**. **Blocked** means an attempted check could not run to completion; **Not run** means no attempt was made. A required blocked/not-run check prevents full verification.
 - If checks fail, diagnose the specific cause and retry only after a reasoned correction or new evidence. Don't equate repeated retries with progress.
 
+- For an **authorized fix**, check the final changes against `.ai-workflow/framework/core/project-profile-maintenance.md`. Update the project profile only if a lasting project-level fact changed and documentation edits are in scope; otherwise report material drift. **Investigation-only** requests never modify the profile.
+
 ## 6. Report the result (Deliver)
 
 Use clear English and keep the response proportional to the task:
