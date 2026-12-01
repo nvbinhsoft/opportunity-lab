@@ -30,7 +30,7 @@ There is no fixed number of agents. Spawning a subagent does **not** automatical
 
 **Before delegation:** The main agent validates the user's intended outcome and material assumptions using [`request-validation.md`](request-validation.md). A subagent may investigate an uncertainty, but should not decide an unresolved business behavior, redesign a public contract, or expand permissions on its own. Include confirmed decisions and flagged hypotheses in the handoff.
 
-**Progress visibility:** Tell the developer the implementation agent strategy and whether independent review is expected. Announce actual launches and significant review findings; do not imply a subagent ran because a skill was read. Follow [communication-standard.md](communication-standard.md).
+**Progress visibility:** Before implementation, publish the [communication standard's](communication-standard.md#required-visibility-checkpoints-for-substantial-work) strategy checkpoint: mode, reason, planned responsibilities/dependencies and review decision. On actual launch and handoff, report the agent's identity, role, state and outcome; explain meaningful plan changes, blockers and coordinator verification. A skill read is not a launch, a handoff is not Verified, and a planned count is not an actual count. State actual counts and responsibilities at delivery, including cancelled/failed agents; count unique launched subagents, not invocations or skills.
 
 ## 3. Plan and track delegated tasks
 
@@ -73,7 +73,7 @@ A reviewer is a **separate read-only review pass**, ideally using a fresh subage
 
 - Check runtime support, read-only permissions, and access; **skills do not spawn agents**. If safe delegation is unavailable, use a separately authorized review session where practical, or explicitly report the review gap.
 - Reviewers may inspect sources and run authorized non-mutating checks but cannot edit, stage, commit, or grant approval to publish or release.
-- The coordinator verifies reported findings, directs focused corrections, and re-runs impacted checks; re-review affected areas when material rather than repeating an unlimited full review cycle.
+- The coordinator verifies reported findings, records a short finding ID and impact, announces the decision and correction owner, directs focused corrections, and re-runs impacted checks; re-review affected areas when material rather than repeating an unlimited full review cycle. Report whether the affected scope was independently re-reviewed, self-checked only, or not checked and why. A delegated read-only reviewer must return findings to the coordinator and must not apply the correction.
 - Record actual reviewer state and result separately from implementation verification. **Not run** is not the same as **Passed**; follow the risk-specific gate in `quality-gates.md`.
 
 ## 4. Before starting an agent
@@ -128,7 +128,7 @@ For a failed agent, failing test, tool outage, conflicting result, or contract c
 For substantial delegated work, return:
 
 - **Execution choice:** Why delegation or single-agent execution was appropriate.
-- **Task outcomes:** What each agent returned; which tasks are Verified, Blocked, or unverified.
+- **Task outcomes:** Actual agent identities/counts, responsibilities, what each returned; which tasks are Verified, Blocked, cancelled or unverified. Include material findings, correction owners and post-correction verification.
 - **Shared contracts and changes:** Versions/paths and changed file areas.
 - **Evidence:** Checks actually run, outputs, review findings, and environment used.
 - **Risks:** Missing verification, conflicts, and unresolved decisions.

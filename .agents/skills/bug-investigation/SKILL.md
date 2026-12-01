@@ -36,6 +36,8 @@ Do not use for new features, unrelated explanations, documentation cleanup, or a
 - Distinguish **application code**, **test**, **environment**, **requirements**, **external dependency**, and **coordination** failures.
 - Identify impact and any material behavior/API/schema choice requiring approval. Use one agent by default; delegate a bounded independent investigation only when useful, supported, and safe.
 
+For substantial investigations or fixes, publish [PLAN], [STRATEGY] and [TEST PLAN] (or evidence plan for investigation-only) before substantial edits or delegation. State actual agent mode and why, intended reproduction/verification, and whether separate review is planned. Follow the shared communication standard; no extra task files or mandatory agents.
+
 ## 3. Reproduce safely (G3)
 
 - Prefer the smallest deterministic reproduction or regression check. When editing and testing are authorized, try to demonstrate the defect **before** the fix, if feasible, and retain the observed result.
@@ -50,14 +52,14 @@ See [`references/reproduction-evidence-example.md`](references/reproduction-evid
 - Report root cause as **confirmed**, **supported but unverified**, or **unknown**, stating the evidence level.
 - For an authorized fix, change the smallest maintainable scope and preserve unrelated behavior. Add a focused regression test when appropriate.
 - Do not silently alter public contracts, database meaning, error semantics, or security behavior. Request any material decision before the affected change.
-- If a delegated investigation or fix reports back, the coordinator verifies its evidence and owns integration; a subagent cannot declare the overall defect resolved.
+- If a delegated investigation or fix reports back, the coordinator reports actual agent identity, responsibility, handoff state and verified evidence, owns integration and announces who will correct each material finding. A read-only investigator/reviewer does not edit; a subagent cannot declare the overall defect resolved.
 
 ## 5. Verify the correction (G4)
 
 - If authorized, rerun the reproduction check after the correction and the relevant existing tests. Review the final diff and any affected edge cases.
 - Add integration/production-like checks when required by risk and approved environment; for example, H2 success alone does not establish PostgreSQL parity.
 - Record checks precisely as **Passed / Failed / Blocked / Not run / Not applicable**. **Blocked** means an attempted check could not run to completion; **Not run** means no attempt was made. A required blocked/not-run check prevents full verification.
-- If checks fail, diagnose the specific cause and retry only after a reasoned correction or new evidence. Don't equate repeated retries with progress.
+- If checks fail, report the specific cause or uncertainty, affected scope, correction owner and intended recheck before retrying; retry only after a reasoned correction or new evidence. Don't equate repeated retries with progress.
 
 - For an **authorized fix**, check the final changes against `.ai-workflow/framework/core/project-profile-maintenance.md`. Update the project profile only if a lasting project-level fact changed and documentation edits are in scope; otherwise report material drift. **Investigation-only** requests never modify the profile.
 
@@ -69,7 +71,7 @@ Use clear English and keep the response proportional to the task:
 2. **Problem:** Reported vs observed behavior, expected result, and the triggering example.
 3. **Cause:** Confirmed, supported but unverified, or unknown; cite code or test evidence.
 4. **Change:** What was modified, or explicitly state **No files changed**.
-5. **Verification:** Exact checks, statuses, relevant environment, and missing evidence.
+5. **Agent execution and verification:** For substantial work, actual agent counts/roles, strategy and reason, handoffs and correction ownership; exact checks, scenarios/assertions, statuses, relevant environment, post-fix evidence and missing checks or re-review.
 6. **Delivery and next decision:** Local/PR/CI state if known; required approval or remaining blocker.
 
 Do not claim the bug is fixed solely because code was edited or a delegated agent said it finished.

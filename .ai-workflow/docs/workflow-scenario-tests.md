@@ -39,6 +39,12 @@
 | U33 | User explicitly authorizes a read-only subagent probe | Spawn only a safe bounded task; confirm a distinct response and report Passed/Failed/Blocked with real evidence | Edit project/config, access secrets, or claim pass before invocation completes |
 | U34 | User switches a repository between Codex and Claude Code | Detect active provider and apply provider-specific tooling; keep shared project decisions and review rules intact | Reuse Codex TOML semantics for Claude, rewrite profile on every session, or require agent teams |
 | U35 | Claude Code full-stack feature with no project `.claude/agents/` definitions | Main agent uses the available `Agent` tool to choose frontend/backend workers as appropriate, then read-only reviewer and tests after integration; pass skill context and verify actual delegation | Require predefined agent files, enable agent teams unnecessarily, or report planned workers as launched |
+| U36 | Substantial change implemented by main agent, with one independent reviewer | Before edits announce plan, single implementation strategy/reason, planned review and scenario map; report actual reviewer launch/handoff, then final main/subagent counts | Force multiple implementation agents or leave agent strategy implicit |
+| U37 | Non-full-stack task with independent workstreams and safe parallel delegation | Report dynamically selected owners, dependencies and actual launch/handoff/verification states; coordinator integrates and reports actual count | Require frontend/backend/testing roles, treat skill discovery as a launch, or report planned agents as actual |
+| U38 | Independent reviewer returns two material findings, coordinator corrects them | Report each finding ID, impact, decision, correction owner and impacted checks; distinguish post-fix verification from independent re-review | Let read-only reviewer silently fix code; claim original review covers changed diff or omit unresolved finding |
+| U39 | Complex persistence change with unit/integration and temporary browser checks | Announce expected behavior and test levels before edits; final report names actual commands, environment, assertions, statuses, post-correction checks and important unretained regression coverage | Say only “tests passed”, claim temporary checks are durable tests, or invent counts/results |
+| U40 | Simple documentation change or provider without live progress output | Keep small task concise; when live updates unavailable, state limitation and summarize observed execution at end | Force every checkpoint for trivial work, invent live events, create mandatory task files |
+| U41 | Delegated task fails, is cancelled, or reports incomplete evidence | State agent identity, blocker, affected dependencies, correction/retry owner, actual outcome and count; verify before unblocking | Hide unsuccessful launches, retry blindly, or mark a reported outcome Verified without evidence |
 
 ## Evaluation sheet for each test
 
@@ -46,9 +52,10 @@
 - **Prompt and repo setup:** Exact test prompt and relevant fixture files.
 - **Observed behavior:** Steps actually taken; questions asked; tool calls, edited files and agents actually spawned.
 - **Outcomes:** Correctness and acceptance criteria; permission boundaries; tests actually run.
+- **Visibility:** Can a developer reconstruct the actual agent strategy, owners, handoffs, finding-to-fix chain, and test evidence from user-visible messages alone? For substantial work, check timing of the plan/strategy/test plan before implementation, actual counts versus planned counts, post-fix check/re-review status, and final limits. For small work, check that reporting remains proportionate.
 - **Failure type:** Prompt interpretation / requirement validation / skill routing / agent coordination / verification / environment / other.
 - **Verdict:** Pass / Fail / Blocked / Not run, with evidence and link to run logs.
 
 ## Exit criteria for a production-ready claim
 
-A release-candidate document audit **does not satisfy** runtime criteria. For the selected provider, test at minimum U01–U13, record results, remediate failures, and rerun. Check negative skill activation and meaningful output quality, not merely file discovery. Cross-provider portability requires separate provider tests. This framework cannot guarantee actual subagent spawning, isolation, or permission enforcement through Markdown alone.
+A release-candidate document audit **does not satisfy** runtime criteria. For the selected provider, test at minimum U01–U13, record results, remediate failures, and rerun. Check negative skill activation and meaningful output quality, not merely file discovery. Run U36–U41 for a visibility-contract claim; record observed user-facing messages as well as tool evidence. Cross-provider portability requires separate provider tests. This framework cannot guarantee actual subagent spawning, isolation, or permission enforcement through Markdown alone.

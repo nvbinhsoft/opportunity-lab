@@ -39,6 +39,8 @@ Do not use for investigation-only defects, independent review of existing change
 - Obtain approval for material design or scope changes **not already authorized**. An approved schema design does not authorize running a migration on persistent data.
 - For a meaningful feature, share a **short visible plan** before editing: expected behavior, chosen design and material trade-offs, affected areas, and verification strategy. Don't narrate every internal step. Apply request validation before selecting materially different persistence or API semantics.
 
+**Required visible checkpoints:** For substantial work, follow the communication standard's required visibility checkpoints. Publish [PLAN], [STRATEGY] and [TEST PLAN] before substantial edits or delegated execution. Keep them short; do not leave the execution mode or expected test scenarios implicit.
+
 ### Design test scenarios before feature code
 
 Derive a **small scenario map in working context** from the approved acceptance criteria; do not require a new document or a developer-authored test plan. For important behavior, specify the expected observable outcome, suitable test level (unit, integration/contract, or browser/end-to-end), and what result would demonstrate failure.
@@ -53,6 +55,7 @@ Select relevant scenario classes by risk, not as an exhaustive checklist: normal
 - Tell the developer whether implementation is single-agent, sequential, or delegated and why. State whether a separate reviewer is planned; report actual launches and roles, not just intention or skill discovery.
 - Delegate when task boundaries are independent, contracts are stable, safe ownership/isolation exists, and the runtime genuinely supports subagents. Otherwise use sequential work or one agent.
 - Give each subagent the approved task and acceptance criteria, current contract, applicable project conventions, file ownership, dependencies, allowed tools/environments, evidence required, and stop conditions. Never assume inherited context, active skills, permissions, or worktrees.
+- Report actual [AGENT] launches, handoffs, blockers and verified outcomes, naming each task owner. Report [PROGRESS] at meaningful milestones; distinguish planned agents from actual launches.
 - Track dependencies and verify delegated outcomes before unblocking dependent tasks. If a shared contract changes, pause affected work, obtain required approval, update the authoritative contract, notify affected agents, and recheck stale results.
 - See [`references/fullstack-handoff-example.md`](references/fullstack-handoff-example.md) for an **optional** full-stack example; it is not a mandatory agent count.
 
@@ -69,7 +72,7 @@ Select relevant scenario classes by risk, not as an exhaustive checklist: normal
 - **Self-review the integrated implementation** for failure paths, missing requirements, misleading test assertions, and unexpected side effects. Passing tests alone do not establish correctness.
 - **Separate reviewer decision:** For medium-risk behavioral features, **request a separate read-only `code-review` pass by default if safe subagents are available**. Prioritize persistence/data integrity, public contracts, concurrency, and cross-component work. For high-risk work, a separate reviewer is a **required G4 check** before full verification. Low-risk changes usually need only self-review.
 - The reviewer receives approved requirements, the actual integrated diff, relevant code and tests, and a bounded read-only handoff. It independently inspects correctness, failure paths, and test design in **a distinct context**; loading the review skill within the author's session is not independent review. If no safe separate pass is available, report **“Independent review: Not run”** and why. Leave G4 pending when the review is required; do not claim a reviewer was launched without evidence.
-- Main agent checks findings, makes scoped corrections and regression tests, and re-verifies affected behavior. Recheck corrected review scope without launching endless reviews for speculative low-risk cases. A reviewer verdict is not merge/release permission.
+- Main agent checks findings, reports each material finding's impact and disposition with [FINDING], assigns the correction owner (not the read-only reviewer), announces [RECOVERY], and verifies scoped corrections and regression tests. Report [CHECK] results and actual independent re-review status. Recheck corrected review scope without launching endless reviews for speculative low-risk cases. A reviewer verdict is not merge/release permission.
 - Run applicable focused tests, build/static checks, integration or contract tests, and production-like checks required by the project's risk policy **in approved environments**. Independent review is useful when warranted but does not grant release permission.
 - If a check fails, classify **code, test, environment, requirement, external dependency, or coordination**; correct only with a specific hypothesis. Replan or seek approval if the correction changes scope. Do not retry blindly.
 - Record each significant check as **Passed / Failed / Blocked / Not run / Not applicable**. A blocked required check means the integrated result is not fully verified. Partial compilation or a subagent's success message is not proof of G4 completion.
@@ -82,8 +85,9 @@ Report concisely according to `.ai-workflow/framework/core/communication-standar
 
 1. **Result:** Done / Partly done / Blocked, with the scope of that result.
 2. **Behavior and changes:** What works, key files/contract changes, and unresolved requirements.
-3. **Testing evidence:** Summarize the important scenarios and actual test assertions, relevant unit/integration/browser levels, commands/results/environment, and material unverified behavior. A complete acceptance-criteria matrix is optional.
-4. **Review and limits:** Report whether self-review and a distinct independent review ran, findings and disposition, risks, failed/blocked/not-run required checks, and approvals still needed.
-5. **Delivery:** Local only / PR / CI / review / merge / release, only when confirmed.
+3. **Agent execution:** Actual main/subagent counts and roles, strategy and reason, meaningful handoffs, and who corrected findings.
+4. **Testing evidence:** Summarize the important scenarios and actual test assertions, relevant unit/integration/browser levels, commands/results/environment, and material unverified behavior. Separate initial and post-correction evidence where relevant; identify temporary checks and significant regression coverage not retained. A complete acceptance-criteria matrix is optional.
+5. **Review and limits:** Report whether self-review and a distinct independent review ran, findings and disposition, correction owners and independent re-review status, risks, failed/blocked/not-run required checks, and approvals still needed.
+6. **Delivery:** Local only / PR / CI / review / merge / release, only when confirmed.
 
 A local feature, a PR, a green CI run, and deployment are separate states. Never publish, merge, or deploy without authorization and enforced permissions.

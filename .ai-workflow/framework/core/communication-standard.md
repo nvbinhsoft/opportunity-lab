@@ -61,17 +61,32 @@ For an **approval-requiring decision**, state:
 
 An approval request is **not itself an approval**. Follow the authority and tool restrictions in `decision-authority.md`.
 
-### Visible checkpoints and evidence, without noise
+### Required visibility checkpoints for substantial work
 
-For meaningful implementations, publish **brief terminal-visible updates at real milestones**, where the coding tool supports them. Do not narrate every command or private reasoning:
+The main agent must make execution understandable without asking the developer to read raw tool logs. For nontrivial features, investigations, reviews, or delegated work, use the following short, user-visible messages where the tool supports progress output. Labels are plain text, not a provider API or a fixed sequence of agents. Combine adjacent checkpoints when appropriate, but do not omit their applicable evidence. Simple tasks remain concise; a single approach/result update can suffice.
 
-1. **DISCOVER / PLAN:** After inspecting requirements and source, explain the proposed approach, material trade-offs, affected parts, and verification approach before editing.
-2. **EXECUTION STRATEGY:** State one/sequential/multiple implementation agents and why, plus whether a separate review is planned. Report the **actual** launched agents and their roles; a skill file is not an agent.
-3. **TEST DESIGN / VERIFY:** Describe important scenarios and intended unit/integration/browser checks. If a check fails or is blocked, explain the observed failure and next step before retrying.
-4. **REVIEW / RECOVERY:** Report whether a genuinely separate read-only reviewer was launched; surface material findings and the correction/check decision.
-5. **DELIVER:** Explain feature behavior, what tests actually asserted, significant checks/results/environment, independent-review status, remaining gaps, and delivery state.
+| Checkpoint | Required content and timing |
+|---|---|
+| **[PLAN]** | After discovery and before substantial edits or delegated execution: goal, affected areas, design choice and material assumptions, risk/approval needs, and next steps. |
+| **[STRATEGY]** | Before execution: main-only, sequential delegation, or parallel delegation; why that choice is useful/safe; planned task owners and dependencies when delegated; whether independent review is planned and why. Planned agents are not launched agents. |
+| **[TEST PLAN]** | Before substantial implementation: key observable scenarios, expected outcomes, and intended test levels. For investigation/review-only tasks, state the evidence plan instead; do not run unauthorized checks. |
+| **[PROGRESS]** | At meaningful milestones: completed work, current owner, next step, and changes to the plan. |
+| **[AGENT]** | After actual launch, on material blocker or handoff, and after coordinator assessment: actual name/ID, bounded responsibility, state, result or blocker, and next owner. Distinguish implementation from review/testing responsibilities. Announce parallel activity only when observed. |
+| **[CHECK]** | At significant verification: command or method, test level, actual result, and what behavior it demonstrates. Report failures or blockers before correction/retry; distinguish code defects from environment issues. |
+| **[FINDING] / [RECOVERY]** | For material review findings or failures: finding ID, source/owner, problem, impact, decision, correction owner, and impacted checks/re-review. Report the correction and its verification separately; a reviewer reports, not silently edits. |
+| **[DELIVER]** | Before ending: use the completion report below, including actual agents, test evidence, review disposition, gaps, and delivery state. |
 
-These are **meaningful checkpoints**, not mandatory chatter for every tiny change. Skip redundant updates and don't make unsupported claims of tool capabilities, agent launches, or verification. Prefer “One implementation agent; independent reviewer requested because this feature writes stored data” over “Working on it.”
+Use short natural-language updates, for example:
+
+```text
+[STRATEGY] Main agent implements the tightly coupled change; one separate reviewer is planned for stored-data risk.
+[TEST PLAN] Integration: restart preserves entries; unit: invalid input is rejected.
+[AGENT] Started review-1: inspect integrated diff; read-only restrictions confirmed.
+[FINDING R1] review-1 reports a duplicate-write risk. Main agent will verify and correct it.
+[RECOVERY] Main agent corrected R1; regression test passed. Independent re-review: Not run (reason).
+```
+
+Examples are illustrative; roles, counts, labels within agent names, and test levels come from the actual task. If restrictions are only instructional, say so; do not claim technical enforcement. If a tool cannot expose live updates, report that limitation and summarize the observed lifecycle at completion. Never invent events, expose private reasoning, or narrate every tool call. A native launch/completion log alone is not a sufficient explanation of responsibility or outcome. Maintain compact task state in working context; no new task files or logging infrastructure by default.
 
 For a direct code review, lead with **what is wrong, what could happen, fix now or later, and how to correct it**. Include a concrete example, affected source location, and verification status when useful. Keep acceptance-criteria matrices and exhaustive test lists for explicit requests or material uncovered gaps, not as the default output. A concise report must still disclose significant risks.
 
@@ -130,10 +145,10 @@ Do not automatically give a long tutorial to a junior engineer or assume a senio
 
 1. **Result:** Done, Partly done, or Blocked. Say what this applies to.
 2. **Behavior or findings:** Expected versus actual outcome; important acceptance criteria. For a bug, give the **confirmed** root cause or label it **suspected**.
-3. **Changes:** Relevant files, reason, and any material design choice.
-4. **Testing and verification:** For meaningful changes, summarize which important behaviors and failure scenarios tests actually assert, relevant unit/integration/browser levels, commands/results/environment, and significant unverified gaps. State separate-review status explicitly. A test count alone isn't proof of full requirement coverage.
+3. **Changes and execution:** Relevant files, reason, material design choice, actual main/subagent count and responsibilities (including no subagents if none), execution strategy and why, and significant handoff/correction ownership.
+4. **Testing and verification:** For meaningful changes, summarize which important behaviors and failure scenarios tests actually assert, relevant unit/integration/browser levels, commands/results/environment, and significant unverified gaps. State separate-review status explicitly: findings, disposition, correction owner, post-fix checks and re-review status. Separate initial and post-correction evidence if it matters. A test count alone isn't proof of full requirement coverage.
 5. **Limits:** Required checks not run or blocked, unresolved issues, relevant environment differences and explicitly accepted risks.
 6. **Delivery:** Local only, PR/CI/review state, merged or released—only if confirmed.
 7. **Next action:** Any needed approval, access, correction, or follow-up. Omit when none.
 
-For a small documentation fix, two paragraphs may be enough. Never add empty sections simply to satisfy a template. A subagent should instead use the agent handoff template; the main agent prepares the final user-facing report.
+For substantial work the applicable fields above are required, even when the report is concise; combine fields rather than dropping evidence. For a small documentation fix, two paragraphs may be enough. Never add empty sections simply to satisfy a template. A subagent should instead use the agent handoff template; the main agent prepares the final user-facing report.
