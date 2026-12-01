@@ -1,19 +1,16 @@
 const problemKeyPrefix = 'opportunity-lab:problem:'
 const maxCreatedAt = 8_640_000_000_000_000 // JavaScript Date's upper limit in milliseconds.
 
-type Problem = {
+export type Problem = {
   id: string
   title: string
   description: string
   createdAt: number
 }
 
-type JournalStorage = Pick<Storage, 'getItem' | 'setItem'>
-
-function isStoredProblem(value: unknown, key: string): value is Problem {
+function isProblem(value: unknown): value is Problem {
   return typeof value === 'object' && value !== null
     && 'id' in value && typeof value.id === 'string' && value.id.trim() !== ''
-    && key === `${problemKeyPrefix}${value.id}`
     && 'title' in value && typeof value.title === 'string' && value.title.trim() !== ''
     && 'description' in value && typeof value.description === 'string'
     && 'createdAt' in value && typeof value.createdAt === 'number'
@@ -24,7 +21,7 @@ function compareNewestFirst(first: Problem, second: Problem): number {
   return second.createdAt - first.createdAt || second.id.localeCompare(first.id)
 }
 
-export function loadProblems(storage: JournalStorage): Problem[] {
+export function readLegacyProblems(storage: Pick<Storage, 'getItem'>): Problem[] {
   const problems: Problem[] = []
 
   for (const key of Object.keys(storage)) {
@@ -40,32 +37,55 @@ export function loadProblems(storage: JournalStorage): Problem[] {
       continue
     }
 
-    if (isStoredProblem(problem, key)) problems.push(problem)
+    if (isProblem(problem) && key === `${problemKeyPrefix}${problem.id}`) {
+      const { id, title, description, createdAt } = problem
+      problems.push({ id, title, description, createdAt })
+    }
   }
 
   return problems.sort(compareNewestFirst)
 }
 
-export function saveProblem(storage: JournalStorage, title: string, description: string) {
-  const trimmedTitle = title.trim()
-  if (!trimmedTitle) return { error: 'title' } as const
-
-  const problems = loadProblems(storage)
-  const latest = problems[0]
-  const nextTimestamp = latest ? latest.createdAt + 1 : 0
-  let id = crypto.randomUUID()
-  while (storage.getItem(`${problemKeyPrefix}${id}`) !== null) {
-    id = crypto.randomUUID()
+function readBrowserProblems(): Problem[] {
+  try {
+    return readLegacyProblems(window.localStorage)
+  } catch {
+    return []
   }
+}
 
-  const problem: Problem = {
-    id,
-    title: trimmedTitle,
-    description: description.trim(),
-    createdAt: Math.min(maxCreatedAt, Math.max(Date.now(), nextTimestamp)),
+async function readResponse(response: Response): Promise<unknown> {
+  if (!response.ok) {
+    throw new Error(`Problem Journal request failed (${response.status})`)
   }
+  return response.json()
+}
 
-  // Each save writes its own key so open tabs cannot overwrite each other's entries.
-  storage.setItem(`${problemKeyPrefix}${problem.id}`, JSON.stringify(problem))
-  return { problems: [problem, ...problems].sort(compareNewestFirst) }
+export async function loadProblems(signal: AbortSignal): Promise<Problem[]> {
+  const legacy = readBrowserProblems()
+  const response = legacy.length > 0
+    ? await fetch('/api/problems/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(legacy.reverse()),
+      signal,
+    })
+    : await fetch('/api/problems', { cache: 'no-store', signal })
+
+  const problems = await readResponse(response)
+  if (!Array.isArray(problems) || !problems.every(isProblem)) {
+    throw new Error('Invalid Problem Journal response')
+  }
+  return problems
+}
+
+export async function saveProblem(title: string, description: string, requestId: string): Promise<Problem> {
+  const response = await fetch('/api/problems', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': requestId },
+    body: JSON.stringify({ title, description }),
+  })
+  const problem = await readResponse(response)
+  if (!isProblem(problem)) throw new Error('Invalid saved problem response')
+  return problem
 }

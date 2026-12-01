@@ -1,185 +1,96 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { loadProblems, saveProblem } from '../.vite/test/problemJournal.js'
+import { loadProblems, readLegacyProblems, saveProblem } from '../.vite/test/problemJournal.js'
 
-class MemoryStorage {
-  getItem(key) {
-    return this[key] ?? null
-  }
+const first = { id: 'first', title: 'Late buses', description: 'No real-time updates.', createdAt: 10 }
+const second = { id: 'second', title: 'Bike parking', description: '', createdAt: 11 }
+const prefix = 'opportunity-lab:problem:'
 
-  setItem(key, value) {
-    this[key] = value
+function legacyStorage(records) {
+  return {
+    ...records,
+    getItem(key) {
+      return Object.hasOwn(this, key) ? this[key] : null
+    },
   }
 }
 
-test('a new journal is empty and ignores unrelated storage keys', () => {
-  const storage = new MemoryStorage()
-  storage.setItem('another-feature', 'unrelated data')
-
-  assert.deepEqual(loadProblems(storage), [])
-})
-
-test('empty and whitespace-only titles are rejected without writing', () => {
-  const storage = new MemoryStorage()
-
-  for (const title of ['', ' \t\n\u00a0 ']) {
-    assert.deepEqual(saveProblem(storage, title, 'A description'), { error: 'title' })
-  }
-
-  assert.deepEqual(Object.keys(storage), [])
-})
-
-test('saved problems reload newest first even when both saves share a clock tick', (context) => {
-  context.mock.method(Date, 'now', () => 1000)
-  const storage = new MemoryStorage()
-
-  const first = saveProblem(storage, ' Late buses ', ' No real-time updates.\nSchedules vary. ')
-  const second = saveProblem(storage, 'Bike parking', '')
-  const reloadedStorage = Object.assign(new MemoryStorage(), storage)
-  const reloaded = loadProblems(reloadedStorage)
-
-  assert.deepEqual(reloaded, second.problems)
-  assert.deepEqual(reloaded.map(({ title, description }) => [title, description]), [
-    ['Bike parking', ''],
-    ['Late buses', 'No real-time updates.\nSchedules vary.'],
-  ])
-  assert.deepEqual(reloaded[1], first.problems[0])
-  assert.notEqual(reloaded[0].id, reloaded[1].id)
-})
-
-test('loads valid problems before and after a record with invalid JSON', () => {
-  const storage = new MemoryStorage()
-  const older = saveProblem(storage, 'Late buses', '').problems[0]
-  const malformedKey = 'opportunity-lab:problem:malformed'
-  const malformed = '{"title":'
-  storage.setItem(malformedKey, malformed)
-  const newer = {
-    id: 'newer',
-    title: 'Bike parking',
-    description: '',
-    createdAt: older.createdAt + 1,
-  }
-  storage.setItem('opportunity-lab:problem:newer', JSON.stringify(newer))
-
-  assert.deepEqual(loadProblems(storage), [newer, older])
-  assert.equal(storage.getItem(malformedKey), malformed)
-})
-
-test('saves and reloads valid problems alongside a record with the wrong shape', () => {
-  const storage = new MemoryStorage()
-  const older = saveProblem(storage, 'Late buses', '').problems[0]
-  const malformedKey = 'opportunity-lab:problem:malformed'
-  const malformed = '{"title":42}'
-  storage.setItem(malformedKey, malformed)
-
-  const { problems } = saveProblem(storage, 'Bike parking', 'No racks nearby.')
-
-  assert.equal(problems[0].title, 'Bike parking')
-  assert.deepEqual(problems.slice(1), [older])
-  assert.deepEqual(loadProblems(storage), problems)
-  assert.equal(storage.getItem(malformedKey), malformed)
-})
-
-test('invalid timestamps are skipped and do not influence the next save', (context) => {
-  context.mock.method(Date, 'now', () => 1000)
-  const storage = new MemoryStorage()
-  const older = saveProblem(storage, 'Late buses', '').problems[0]
-  const malformedRecords = ['null', '"1000"', '-1', '1.5', '1e400', '8640000000000001', '9007199254740992']
-    .map((timestamp, index) => {
-      const id = `invalid-timestamp-${index}`
-      const key = `opportunity-lab:problem:${id}`
-      const raw = `{"id":"${id}","title":"Bad timestamp","description":"","createdAt":${timestamp}}`
-      storage.setItem(key, raw)
-      return { key, raw }
-    })
-
-  assert.deepEqual(loadProblems(storage), [older])
-
-  const { problems } = saveProblem(storage, 'Bike parking', '')
-  assert.equal(problems[0].createdAt, 1001)
-  assert.deepEqual(problems.slice(1), [older])
-  assert.deepEqual(loadProblems(storage), problems)
-  for (const { key, raw } of malformedRecords) {
-    assert.equal(storage.getItem(key), raw)
-  }
-})
-
-test('saves can still be reloaded at the upper timestamp limit', () => {
-  const storage = new MemoryStorage()
-  const latest = { id: 'latest', title: 'Late buses', description: '', createdAt: 8_640_000_000_000_000 }
-  storage.setItem('opportunity-lab:problem:latest', JSON.stringify(latest))
-
-  const { problems } = saveProblem(storage, 'Bike parking', '')
-
-  assert.deepEqual(loadProblems(storage), problems)
-  assert.ok(problems.some((problem) => problem.title === 'Bike parking'))
-  assert.deepEqual(problems.find((problem) => problem.id === latest.id), latest)
-  assert.ok(problems.every((problem) => problem.createdAt === latest.createdAt))
-})
-
-test('empty and whitespace-only stored titles are skipped without changing their records', () => {
-  const storage = new MemoryStorage()
-  const valid = saveProblem(storage, 'Late buses', '').problems[0]
-  const emptyKey = 'opportunity-lab:problem:empty'
-  const blankKey = 'opportunity-lab:problem:blank'
-  const empty = JSON.stringify({ ...valid, id: 'empty', title: '' })
-  const blank = JSON.stringify({ ...valid, id: 'blank', title: ' \t\n\u00a0 ' })
-  storage.setItem(emptyKey, empty)
-  storage.setItem(blankKey, blank)
-
-  assert.deepEqual(loadProblems(storage), [valid])
-  assert.equal(storage.getItem(emptyKey), empty)
-  assert.equal(storage.getItem(blankKey), blank)
-})
-
-test('only the matching storage key can supply a record with a given ID', () => {
-  const storage = new MemoryStorage()
-  const valid = { id: 'original', title: 'Late buses', description: '', createdAt: 0 }
-  const duplicateKey = 'opportunity-lab:problem:duplicate'
-  const duplicate = JSON.stringify({ ...valid, title: 'Duplicate', createdAt: 1 })
-  const blankIdKey = 'opportunity-lab:problem: '
-  const blankId = JSON.stringify({ ...valid, id: ' ' })
-  storage.setItem(duplicateKey, duplicate)
-  storage.setItem(blankIdKey, blankId)
-  storage.setItem('opportunity-lab:problem:original', JSON.stringify(valid))
-
-  assert.deepEqual(loadProblems(storage), [valid])
-
-  const { problems } = saveProblem(storage, 'Bike parking', '')
-  assert.deepEqual(problems.map((problem) => problem.title), ['Bike parking', 'Late buses'])
-  assert.deepEqual(loadProblems(storage), problems)
-  assert.equal(storage.getItem(duplicateKey), duplicate)
-  assert.equal(storage.getItem(blankIdKey), blankId)
-})
-
-test('a new save preserves an occupied key even when its stored record is malformed', (context) => {
-  const storage = new MemoryStorage()
-  const occupiedId = '00000000-0000-4000-8000-000000000001'
-  const availableId = '00000000-0000-4000-8000-000000000002'
-  const malformedKey = `opportunity-lab:problem:${occupiedId}`
-  const malformed = '{"title":'
-  storage.setItem(malformedKey, malformed)
-  const ids = [occupiedId, availableId]
-  context.mock.method(crypto, 'randomUUID', () => ids.shift())
-
-  const { problems } = saveProblem(storage, 'Bike parking', '')
-
-  assert.equal(problems[0].id, availableId)
-  assert.deepEqual(loadProblems(storage), problems)
-  assert.equal(storage.getItem(malformedKey), malformed)
-})
-
-test('a failed save preserves previous entries and allows a retry', (context) => {
-  const storage = new MemoryStorage()
-  const existing = saveProblem(storage, 'Late buses', '').problems
-  const write = context.mock.method(storage, 'setItem', () => {
-    throw new Error('Storage is full')
+function useBrowserStorage(context, window) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: window })
+  context.after(() => {
+    if (original) Object.defineProperty(globalThis, 'window', original)
+    else delete globalThis.window
   })
+}
 
-  assert.throws(() => saveProblem(storage, 'Bike parking', ''), /Storage is full/)
-  assert.deepEqual(loadProblems(storage), existing)
+test('legacy reads retain valid entries in order and leave malformed and unrelated data alone', () => {
+  const records = {
+    [prefix + first.id]: JSON.stringify(first),
+    [prefix + 'malformed']: '{"title":',
+    [prefix + 'duplicate']: JSON.stringify(first),
+    [prefix + 'blank']: JSON.stringify({ ...first, id: 'blank', title: ' \t\n\u00a0 ' }),
+    [prefix + 'future']: JSON.stringify({ ...first, id: 'future', createdAt: 8_640_000_000_000_001 }),
+    'unrelated-data': JSON.stringify({ ...second, id: 'unrelated-data' }),
+    [prefix + second.id]: JSON.stringify(second),
+  }
+  const storage = legacyStorage(records)
 
-  write.mock.restore()
-  saveProblem(storage, 'Bike parking', '')
-  assert.deepEqual(loadProblems(storage).map((problem) => problem.title), ['Bike parking', 'Late buses'])
+  assert.deepEqual(readLegacyProblems(storage), [second, first])
+  for (const [key, value] of Object.entries(records)) assert.equal(storage.getItem(key), value)
+})
+
+test('a browser with inaccessible storage still loads the backend journal', async (context) => {
+  useBrowserStorage(context, {
+    get localStorage() {
+      throw new Error('Storage is disabled')
+    },
+  })
+  const fetch = context.mock.method(globalThis, 'fetch', async () => Response.json([second, first]))
+  const signal = new AbortController().signal
+
+  assert.deepEqual(await loadProblems(signal), [second, first])
+  assert.deepEqual(fetch.mock.calls[0].arguments, ['/api/problems', { cache: 'no-store', signal }])
+})
+
+test('legacy entries are sent oldest first and the backend returns the combined journal', async (context) => {
+  useBrowserStorage(context, {
+    localStorage: legacyStorage({
+      [prefix + first.id]: JSON.stringify({ ...first, unusedField: 'Ignored by the old journal' }),
+      [prefix + second.id]: JSON.stringify(second),
+    }),
+  })
+  const third = { id: 'third', title: 'Missing signs', description: '', createdAt: 12 }
+  const fetch = context.mock.method(globalThis, 'fetch', async () => Response.json([third, second, first]))
+
+  assert.deepEqual(await loadProblems(new AbortController().signal), [third, second, first])
+  const [url, options] = fetch.mock.calls[0].arguments
+  assert.equal(url, '/api/problems/import')
+  assert.equal(options.method, 'POST')
+  assert.deepEqual(JSON.parse(options.body), [first, second])
+})
+
+test('a load surfaces failed and malformed responses and can be retried', async (context) => {
+  const responses = [new Response(null, { status: 503 }), Response.json({ problems: [] }), Response.json([])]
+  context.mock.method(globalThis, 'fetch', async () => responses.shift())
+  const signal = new AbortController().signal
+
+  await assert.rejects(loadProblems(signal), /request failed \(503\)/)
+  await assert.rejects(loadProblems(signal), /Invalid Problem Journal response/)
+  assert.deepEqual(await loadProblems(signal), [])
+})
+
+test('the client sends problem fields and the save key, and surfaces a failed save', async (context) => {
+  const responses = [new Response(null, { status: 500 }), Response.json(first, { status: 201 })]
+  const fetch = context.mock.method(globalThis, 'fetch', async () => responses.shift())
+
+  await assert.rejects(saveProblem(first.title, first.description, first.id), /request failed \(500\)/)
+  assert.deepEqual(await saveProblem(first.title, first.description, first.id), first)
+  for (const call of fetch.mock.calls) {
+    const [url, options] = call.arguments
+    assert.equal(url, '/api/problems')
+    assert.equal(options.method, 'POST')
+    assert.equal(options.headers['Idempotency-Key'], first.id)
+    assert.deepEqual(JSON.parse(options.body), { title: first.title, description: first.description })
+  }
 })

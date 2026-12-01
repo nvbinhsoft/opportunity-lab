@@ -4,7 +4,7 @@ Opportunity Lab helps you record real-world problems and revisit them as you exp
 
 ## What's implemented
 
-- **Problem Journal.** Save a problem with a nonblank title and an optional description, then review saved problems newest first. Entries stay in browser local storage and survive refreshes in the same browser at the same app address.
+- **Problem Journal.** Save a problem with a nonblank title and an optional description, then review saved problems newest first. Entries survive backend restarts and are available from any browser using the same backend. Opening the journal in a browser with entries from the previous version imports them automatically.
 - **Backend health check.** `GET /api/health` returns the Spring Boot app's status and service name.
 
 ## Local development
@@ -21,7 +21,7 @@ npm run dev
 
 Open <http://localhost:5173> to use the Problem Journal.
 
-### Backend (optional for the journal)
+### Backend
 
 The backend uses Spring Boot 4 and requires JDK 21. The included Gradle wrapper downloads the pinned Gradle distribution and dependencies on first use. Run the backend in a second terminal from the repository root. [Gradle wrapper details](backend/README.md)
 
@@ -37,7 +37,9 @@ curl http://localhost:8080/api/health
 # {"status":"UP","service":"opportunity-lab"}
 ```
 
-Vite forwards `/api` requests to <http://localhost:8080> during local development.
+The backend listens on loopback by default. Vite forwards `/api` requests to <http://127.0.0.1:8080> during local development.
+
+Run one backend process per journal file. By default, the backend stores entries in `data/problems.json` relative to its working directory. Set `OPPORTUNITY_LAB_JOURNAL_PATH` to an absolute path to use the same journal when starting the backend from different directories.
 
 ## Tests and builds
 
@@ -45,10 +47,10 @@ Run each command from its listed directory. The tests run independently of the d
 
 | Directory | Command | What it checks or builds |
 | --- | --- | --- |
-| `frontend/` | `npm test` | Journal validation, persistence, ordering, malformed records, and recovery after a failed save |
+| `frontend/` | `npm test` | Journal API requests, legacy records, and handling failed loads and saves |
 | `frontend/` | `npm run typecheck` | TypeScript types |
 | `frontend/` | `npm run build` | Type checks and production frontend build |
-| `backend/` | `./gradlew test` | Health controller response and Spring application context startup |
+| `backend/` | `./gradlew test` | Journal API, validation, disk persistence, ordering, concurrent saves, and application startup |
 | `backend/` | `./gradlew clean test build` | Clean backend test run and build |
 
 The repository includes its AI Engineering Workflow. [Repository instructions](AGENTS.md)
