@@ -2,7 +2,7 @@
 
 A small full-stack starter for exploring real-world problems that could become business opportunities.
 
-This repository is intentionally **only a baseline**: the React frontend and Spring Boot backend run independently and communicate through a tiny health endpoint. The actual Problem Journal feature is **not implemented**. We will use this repository to evaluate an AI-assisted engineering workflow against a real task.
+The Problem Journal lets you record problems and revisit them in newest-first order. Entries are saved in your browser for the app address you use, so they remain available when you refresh that page.
 
 ## Stack
 
@@ -43,11 +43,11 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies requests beginning with `/api` to the backend, so both services must be running for the connectivity check to succeed.
+Open http://localhost:5173 to use the Problem Journal. The journal runs with just the frontend. Vite proxies requests beginning with `/api` to the backend when both services are running.
 
 `npm ci` installs dependencies from `frontend/package-lock.json`.
 
-## Verify the starter
+## Verify locally
 
 ```bash
 # Terminal 1 — backend
@@ -56,11 +56,11 @@ cd backend
 
 # Terminal 2 — frontend
 cd frontend
-npm run typecheck
+npm test
 npm run build
 ```
 
-The frontend does not yet have automated UI tests; add appropriate tests with the first feature. Gradle test dependencies are fetched on first run.
+The frontend tests cover journal validation, persistence, ordering, and failed saves. The frontend build includes typechecking. Gradle test dependencies are fetched on first run.
 
 ## Repository layout
 

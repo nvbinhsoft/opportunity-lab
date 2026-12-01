@@ -1,89 +1,120 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { loadProblems, saveProblem } from './problemJournal'
 
-type Health = {
-  status: string
-  service: string
+function readJournal() {
+  try {
+    return loadProblems(window.localStorage)
+  } catch {
+    return null
+  }
 }
 
-type Connection = 'checking' | 'connected' | 'offline'
-
 export default function App() {
-  const [connection, setConnection] = useState<Connection>('checking')
+  const [problems, setProblems] = useState(readJournal)
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [feedback, setFeedback] = useState<'title' | 'storage' | 'saved' | null>(null)
+  const titleInput = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    const controller = new AbortController()
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
 
-    async function checkBackend() {
-      try {
-        const response = await fetch('/api/health', { signal: controller.signal })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const health: Health = await response.json()
-        setConnection(health.status === 'UP' ? 'connected' : 'offline')
-      } catch (error) {
-        if (!controller.signal.aborted) setConnection('offline')
+    try {
+      const result = saveProblem(window.localStorage, title, description)
+      if (result.error) {
+        setFeedback(result.error)
+        titleInput.current?.focus()
+        return
       }
+
+      setProblems(result.problems)
+      setTitle('')
+      setDescription('')
+      setFeedback('saved')
+      titleInput.current?.focus()
+    } catch {
+      setFeedback('storage')
     }
-
-    void checkBackend()
-    return () => controller.abort()
-  }, [])
-
-  const stateText = {
-    checking: 'Checking backend connection…',
-    connected: 'Backend connected',
-    offline: 'Backend unavailable — start Spring Boot on port 8080',
-  }[connection]
+  }
 
   return (
-    <div className="page">
+    <>
       <header className="header">
         <div className="logo-mark" aria-hidden="true">OL</div>
         <div className="brand">Opportunity <span>Lab</span></div>
-        <div className="header-right">Full-stack starter</div>
       </header>
 
       <main className="container">
-        <div className="eyebrow"><span className="eyebrow-dot" /> BUILDING SOMETHING USEFUL</div>
-        <h1>Ideas start with<br /><em>real problems.</em></h1>
-        <p className="subtitle">
-          A place to collect problems, explore evidence, and discover better opportunities.
-          This is the starting point — the first feature is yours to build.
-        </p>
+        <h1>Problem Journal</h1>
+        <p className="subtitle">Record problems you notice and revisit them as you explore ideas.</p>
 
-        <section className="panel" aria-label="Project status">
-          <div className="panel-heading">
-            <div>
-              <div className="panel-kicker">YOUR WORKSPACE</div>
-              <h2>Ready for the first feature</h2>
-            </div>
-            <span className="starter-tag">Starter project</span>
-          </div>
-          <p>React and Spring Boot are configured. The Problem Journal has not been implemented yet.</p>
-          <div className="status-row">
-            <span className={`status-dot ${connection}`} aria-hidden="true" />
-            <span role="status">{stateText}</span>
-          </div>
-        </section>
+        <div className="journal">
+          <section className="panel" aria-labelledby="add-problem-heading">
+            <h2 id="add-problem-heading">Add a problem</h2>
+            <form noValidate onSubmit={handleSubmit}>
+              <div className="field">
+                <label htmlFor="problem-title">Title</label>
+                <input
+                  id="problem-title"
+                  ref={titleInput}
+                  required
+                  value={title}
+                  onChange={(event) => {
+                    setTitle(event.target.value)
+                    setFeedback(null)
+                  }}
+                  aria-invalid={feedback === 'title'}
+                  aria-describedby={feedback === 'title' ? 'title-error' : undefined}
+                />
+                {feedback === 'title' && (
+                  <p className="error" id="title-error" role="alert">Enter a problem title.</p>
+                )}
+              </div>
 
-        <div className="notes">
-          <article>
-            <span className="number">01</span>
-            <h3>Observe</h3>
-            <p>Notice everyday problems that might be worth solving.</p>
-          </article>
-          <article>
-            <span className="number">02</span>
-            <h3>Understand</h3>
-            <p>Collect evidence before deciding what to build.</p>
-          </article>
-          <article>
-            <span className="number">03</span>
-            <h3>Validate</h3>
-            <p>Test assumptions and keep learning from real users.</p>
-          </article>
+              <div className="field">
+                <label htmlFor="problem-description">
+                  Description <span className="optional">(optional)</span>
+                </label>
+                <textarea
+                  id="problem-description"
+                  rows={4}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+              </div>
+
+              <div className="form-actions">
+                <button type="submit">Save problem</button>
+                <span className="save-status" role="status">
+                  {feedback === 'saved' ? 'Problem saved.' : ''}
+                </span>
+              </div>
+              {feedback === 'storage' && (
+                <p className="error" role="alert">This browser couldn’t save the problem. Try again.</p>
+              )}
+            </form>
+          </section>
+
+          <section className="saved" aria-labelledby="saved-problems-heading">
+            <h2 id="saved-problems-heading">Saved problems</h2>
+            {problems === null ? (
+              <p className="empty" role="alert">This browser couldn’t load your saved problems.</p>
+            ) : problems.length === 0 ? (
+              <p className="empty">Use the form to add your first problem.</p>
+            ) : (
+              <ol className="problem-list" role="list">
+                {problems.map((problem) => (
+                  <li key={problem.id}>
+                    <h3>{problem.title}</h3>
+                    {problem.description && <p>{problem.description}</p>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
       </main>
-      <footer>Opportunity Lab · React + Spring Boot</footer>
-    </div>
+    </>
   )
 }

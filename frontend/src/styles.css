@@ -2,38 +2,164 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #eef2ff;
   background: #0b1224;
+  color-scheme: dark;
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  --accent: #9de9d8;
+  --muted: #b3c0d7;
+  --border: #3b4a66;
+  --error: #ffbab3;
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 76% 7%, #1b3266 0, transparent 33%), #0b1224; }
-.header { height: 78px; display:flex; align-items:center; padding: 0 7%; gap: 12px; border-bottom: 1px solid #ffffff14; }
-.logo-mark { height: 36px; width: 36px; display:grid; place-items:center; border-radius: 11px; color: #10172b; font-size: 13px; font-weight: 900; letter-spacing:-1px; background: #9de9d8; }
-.brand { font-weight: 720; letter-spacing: -.5px; font-size: 17px; }
-.brand span { color: #9de9d8; }
-.header-right { margin-left:auto; color:#98a7c5; font-size:12px; border:1px solid #ffffff26; padding:7px 11px; border-radius: 20px; }
-.container { width:min(960px, 88%); margin: 96px auto 110px; }
-.eyebrow { font-size: 11px; font-weight: 800; color:#9de9d8; letter-spacing:2.2px; display:flex; align-items:center; gap:9px; }
-.eyebrow-dot { display:inline-block; width:7px; height:7px; background:#9de9d8; border-radius:50%; box-shadow:0 0 13px #9de9d899; }
-h1 { font-size: clamp(45px, 7vw, 79px); line-height:1.12; letter-spacing: -3.6px; margin: 23px 0 20px; font-weight: 770; }
-h1 em { font-style:normal; color:#9de9d8; }
-.subtitle { max-width: 650px; color: #b3c0d7; font-size: 17px; line-height: 1.75; margin:0 0 55px; }
-.panel { border: 1px solid #53647f5e; border-radius: 20px; padding: 32px; background: linear-gradient(125deg,#17233e,#121e36); box-shadow: 0 24px 60px #00000022; }
-.panel-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; }
-.panel-kicker { color:#94a8c7; font-size:10px; font-weight:800; letter-spacing:1.5px; }
-h2 { font-size:23px; letter-spacing:-.7px; margin:7px 0 0; }
-.panel p { color:#aebbd2; font-size:14px; line-height:1.6; margin: 17px 0 23px; }
-.starter-tag { white-space:nowrap; color:#a3e6d8; font-size:11px; border:1px solid #6bcdbd55; background:#25625829; padding:8px 12px; border-radius:30px; }
-.status-row { display:flex; align-items:center; gap:10px; padding-top:20px; border-top:1px solid #ffffff1d; color:#becbdf; font-size:13px; }
-.status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-.status-dot.connected { background:#7de0c6; box-shadow:0 0 9px #7de0c6; }
-.status-dot.offline { background:#e8a08c; }
-.status-dot.checking { background:#a9bed9; }
-.notes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:38px; }
-.notes article { border-top:1px solid #53647f74; padding-top:22px; }
-.number { color:#9de9d8; font-size:12px; font-weight:800; }
-h3 { font-size:17px; letter-spacing:-.3px; margin:13px 0 8px; }
-.notes p { color:#98a9c6; font-size:13px; line-height:1.7; margin:0; }
-footer { text-align:center; padding:0 15px 25px; color:#657897; font-size:11px; }
-@media(max-width:600px) { .header{padding:0 6%;}.header-right{display:none;}.container{margin:70px auto 90px;} h1{letter-spacing:-2px;}.panel{padding:22px;}.panel-heading{align-items:flex-start;flex-direction:column;}.notes{grid-template-columns:1fr; gap:20px;} .notes article{padding-top:16px;}}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 80% 0%, #1b3266 0, transparent 55%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px max(6%, calc((100% - 1000px) / 2));
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #10172b;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.brand { font-size: 17px; font-weight: 700; }
+.brand span { color: var(--accent); }
+
+.container {
+  width: min(1000px, 88%);
+  margin: clamp(40px, 8vw, 90px) auto 64px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.35rem, 7vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.subtitle {
+  margin: 16px 0 38px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.journal {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.panel {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(125deg, #17233e, #121e36);
+}
+
+h2 { margin: 0 0 20px; font-size: 1.25rem; letter-spacing: -0.02em; }
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+label { font-size: 0.925rem; font-weight: 650; }
+.optional { color: var(--muted); font-weight: 400; }
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #596a86;
+  border-radius: 8px;
+  background: #0d172c;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+}
+
+textarea { resize: vertical; }
+input[aria-invalid="true"] { border-color: var(--error); }
+
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+button {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #10172b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+button:hover { background: #bbf4e8; }
+.save-status { color: var(--accent); font-size: 0.875rem; }
+.error { margin: 0; color: var(--error); font-size: 0.875rem; }
+.form-actions + .error { margin-top: 12px; }
+
+.empty {
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed #596a86;
+  border-radius: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.problem-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problem-list li {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #111d35;
+  overflow-wrap: anywhere;
+}
+
+h3 { margin: 0; font-size: 1.0625rem; }
+
+.problem-list p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 690px) {
+  .journal { grid-template-columns: minmax(0, 1fr); }
+}
