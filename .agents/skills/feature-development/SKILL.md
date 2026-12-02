@@ -7,13 +7,13 @@ description: Plan and implement new software behavior with scoped changes, propo
 
 ## When to use
 
-Use when the main request is to **add or extend behavior**. A feature may include incidental debugging and review, but do not automatically activate all engineering skills. A planning-only request remains read-only; implementation requires an implementation request or authorization.
+Use when the main request is to **add or extend behavior**. A feature may include incidental debugging and review, but do not automatically activate all engineering skills. A planning-only request remains read-only; implementation requires an implementation request and explicit approval of the presented plan.
 
 Do not use for investigation-only defects, independent review of existing changes, or conceptual explanations.
 
 **Ticket-first input:** A short prompt, pasted Jira requirement, or local ticket file is enough to start. Read it and the relevant repository context; derive observable acceptance criteria while labeling assumptions. The **main agent**, not the user, prepares any useful task brief and subagent handoffs. A missing template field is not a reason to ask a question; ask only for a material unresolved decision. A planning-only request does not authorize edits.
 
-**Validate the requested solution:** A ticket can correctly describe the desired outcome while proposing the wrong cause or implementation. Check the stated cause and proposed fix against relevant code/tests. If a material discrepancy remains, give a short evidence-backed recommendation and request confirmation **before** changing behavior or a public contract. A short, unambiguous task proceeds without a confirmation ritual. Follow `.ai-workflow/framework/core/request-validation.md`.
+**Validate the requested solution:** A ticket can correctly describe the desired outcome while proposing the wrong cause or implementation. Check the stated cause and proposed fix against relevant code/tests. If a material discrepancy remains, give a short evidence-backed recommendation and request confirmation **before** changing behavior or a public contract. A short, unambiguous task needs no separate clarification, but still requires a brief plan and explicit approval before implementation. Follow `.ai-workflow/framework/core/request-validation.md`.
 
 ## Follow the project and shared workflow
 
@@ -35,15 +35,15 @@ Do not use for investigation-only defects, independent review of existing change
 
 - Inspect relevant code, tests, dependencies, and project conventions before proposing changes; prefer existing patterns when appropriate.
 - Identify affected modules, shared contracts (API/events/data), migrations, security/privacy implications, and failure/rollback concerns where relevant.
-- Agree on acceptance criteria, contract shape, ownership, and minimum verification before independent work begins. Document a short plan for nontrivial changes; skip elaborate planning for a trivial edit.
+- Agree on acceptance criteria, contract shape, ownership, and minimum verification before independent work begins. Present a reviewable plan for every implementation task; a trivial edit needs only a short terminal plan.
 - Obtain approval for material design or scope changes **not already authorized**. An approved schema design does not authorize running a migration on persistent data.
-- For a meaningful feature, share a **short visible plan** before editing: expected behavior, chosen design and material trade-offs, affected areas, and verification strategy. Don't narrate every internal step. Apply request validation before selecting materially different persistence or API semantics.
+- For implementation, present the versioned engineering execution plan defined in the communication standard before editing: expected behavior, chosen design and material trade-offs, affected areas/impact, adaptive testing and execution strategy. Stop the turn awaiting explicit approval. On feedback revise and present the new version; on approval revalidate the baseline and proceed within scope. Don't narrate every internal step. Apply request validation before selecting materially different persistence or API semantics.
 
 **Required visible checkpoints:** For substantial work, follow the communication standard's required visibility checkpoints. Publish [PLAN], [STRATEGY] and [TEST PLAN] before substantial edits or delegated execution. Keep them short; do not leave the execution mode or expected test scenarios implicit.
 
 ### Design test scenarios before feature code
 
-Derive a **proportionate BDD-style scenario map** from the approved acceptance criteria using the shared quality gates' scenario-driven testing rules. Before substantial production-code edits or implementation delegation, publish [TEST PLAN] with stable scenario/criterion IDs, Given / When / Then, intended test level, automated/manual method, and retained/one-time intent. For large plans, use grouped summaries and parameterized cases with a complete inspectable detailed map under the shared large-plan rules; do not print repetitive scenarios or hide required coverage. Cover every material criterion; distinguish optional hardening. Keep the map in working context by default; use an authorized accessible scratch or established plan location when needed for large/long-running work, or grouped user-visible details when no artifact is permitted. No mandatory scenario file or developer-authored plan.
+Derive a **proportionate, format-flexible scenario map** from the approved acceptance criteria using the shared quality gates' scenario-driven testing rules. Before substantial production-code edits or implementation delegation, publish [TEST PLAN] with stable scenario/criterion IDs, observable expected outcomes in a suitable format (BDD optional), intended test level, automated/manual method, and retained/one-time intent. For large plans, use grouped summaries and parameterized cases with a complete inspectable detailed map under the shared large-plan rules; do not print repetitive scenarios or hide required coverage. Cover every material criterion; distinguish optional hardening. Inspect affected repositories/modules, their testing and coverage policies, existing tests and actual assertions, risks and integration boundaries. Plan component-specific checks, appropriate integration/contract and E2E checks or reasons for exclusion, regressions and safe environments. Do not impose a fixed methodology, framework, coverage percentage, or test level. Keep the map in working context by default; use an authorized accessible scratch or established plan location when needed for large/long-running work, or grouped user-visible details when no artifact is permitted. No mandatory scenario file or developer-authored plan. Include the scenario map in the plan submitted for approval; no implementation or writing agents before explicit approval.
 
 Select relevant scenario classes by risk, not as an exhaustive checklist: normal operation, invalid and boundary inputs, failures and recovery, malformed/legacy data, persistence/reload, repeated or concurrent actions, authorization, and frontend/backend integration. Keep optional hardening separate from required behavior and identify material scenarios not verifiable in the current environment.
 
@@ -81,7 +81,7 @@ Select relevant scenario classes by risk, not as an exhaustive checklist: normal
 
 ## 6. Report and hand off (Deliver / G5–G6)
 
-Report concisely according to `.ai-workflow/framework/core/communication-standard.md`:
+Before reporting, the main agent automatically performs the completion self-audit in `.ai-workflow/framework/core/quality-gates.md`, reopens the applicable report fields and reconciles final-tree evidence with the original scenario plan. Fill omissions or disclose missing checks; never reconstruct a plan and claim it was published before edits. Then report concisely according to `.ai-workflow/framework/core/communication-standard.md`:
 
 1. **Result:** Done / Partly done / Blocked, with the scope of that result.
 2. **Behavior and changes:** What works, key files/contract changes, and unresolved requirements.

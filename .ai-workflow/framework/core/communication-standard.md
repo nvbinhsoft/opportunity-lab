@@ -8,7 +8,7 @@ Readers may be non-native English speakers and junior, mid-level, or senior soft
 
 ## Clarify uncertain requirements without overwhelming the user
 
-Follow [`request-validation.md`](request-validation.md) when a prompt or ticket may be incomplete or technically inaccurate. First check available ticket and repository evidence. When a **material** ambiguity remains, state (1) your understanding of the outcome, (2) the concrete uncertainty or contradictory evidence, (3) your recommended interpretation, and (4) **one short decision question**. For an unimportant reversible detail, proceed with a labeled assumption. For a clear task, do not ask for confirmation merely to complete a template.
+Follow [`request-validation.md`](request-validation.md) when a prompt or ticket may be incomplete or technically inaccurate. First check available ticket and repository evidence. When a **material** ambiguity remains, state (1) your understanding of the outcome, (2) the concrete uncertainty or contradictory evidence, (3) your recommended interpretation, and (4) **one short decision question**. For an unimportant reversible detail, proceed with a labeled assumption. For a clear task, do not ask for extra clarification merely to complete a template; present the implementation plan and wait for approval.
 
 Distinguish **user-reported**, **documented**, **observed**, **inferred**, and **approved** statements. Never imply that a proposed solution or ticket diagnosis has been independently verified. Preserve the user's explicit constraints and ask before substituting a materially different implementation.
 
@@ -61,27 +61,45 @@ For an **approval-requiring decision**, state:
 
 An approval request is **not itself an approval**. Follow the authority and tool restrictions in `decision-authority.md`.
 
+### Engineering execution plan and approval
+
+For **every implementation request**, the main agent creates and presents a reviewable plan before editing or implementation delegation. Follow [Decision Authority](decision-authority.md#mandatory-plan-approval-g2). Use the existing [task brief template](../templates/task-brief-template.md) as a flexible structure, not a user questionnaire. Provide enough evidence and rationale for an informed decision, not an exhaustive design document.
+
+- **Overview and current behavior:** feature/issue, desired outcome, relevant repository evidence and confirmed versus suspected cause.
+- **Requirements and scope:** acceptance criteria, exclusions, assumptions and unresolved decisions.
+- **Proposed solution and impact:** approach, affected repos/modules/contracts, implementation steps, meaningful alternatives/trade-offs, compatibility, security, data, operational/performance risks and rollback when relevant.
+- **Adaptive testing:** per affected repo/module policies and coverage, appropriate test levels and methods, relevant existing/regression tests, concrete scenarios/expected outcomes, cross-component integration and E2E applicability/reasons, environment and known limitations. Use the [quality gates](quality-gates.md#scenario-driven-testing-g2--g4); select scenario format dynamically, no mandatory BDD syntax.
+- **Execution and delivery:** planned agent strategy and rationale, ownership/dependencies/isolation, review approach, required verification and approvals. Distinguish planned work from actual actions.
+
+For tiny changes, a few terminal lines covering goal, approach, impact and checks suffice. For larger plans choose the provider's native reviewable plan interface, terminal or accessible Markdown/approved project planning location based on readability, actual capabilities and permissions. Provide a concise terminal summary, plan version and actual location of the full details if not inline. A file must be authorized, accessible and not silently tracked; temporary plans may use a verified ignored/untracked `.ai-workflow/.local/plans/` location. No automatic Git changes or mandatory files. If a suitable artifact is unavailable, use compact grouped visible sections. Never claim private context is reviewable. Do not switch provider modes or settings without authority.
+
+End the turn with **[PLAN — Awaiting approval]**, the plan/version and a direct request to approve or give feedback. Do not start implementation in the same turn. If the developer requests revisions, show the updated version and material differences and ask again. On explicit approval, acknowledge version and scope, revalidate relevant baseline, then execute; if a material plan change arises later, use the same checkpoint for affected work. Tool approvals are not plan approvals. Read-only requests can return evidence or findings without this gate, but require a new approval before any implementation.
+
 ### Required visibility checkpoints for substantial work
 
-The main agent must make execution understandable without asking the developer to read raw tool logs. For nontrivial features, investigations, reviews, or delegated work, use the following short, user-visible messages where the tool supports progress output. Labels are plain text, not a provider API or a fixed sequence of agents. Combine adjacent checkpoints when appropriate, but do not omit their applicable evidence. Simple tasks remain concise; a single approach/result update can suffice.
+The main agent must make execution understandable without asking the developer to read raw tool logs. For nontrivial features, investigations, reviews, or delegated work, use the following short, user-visible messages where the tool supports progress output. Labels are plain text, not a provider API or a fixed sequence of agents. Combine adjacent checkpoints when appropriate, but do not omit their applicable evidence. Simple tasks remain concise; for implementation use a short plan-and-approval turn followed by a brief result, while read-only tasks may use a single approach/result update.
 
 | Checkpoint | Required content and timing |
 |---|---|
-| **[PLAN]** | After discovery and before substantial edits or delegated execution: goal, affected areas, design choice and material assumptions, risk/approval needs, and next steps. |
-| **[STRATEGY]** | Before execution: main-only, sequential delegation, or parallel delegation; why that choice is useful/safe; planned task owners and dependencies when delegated; whether independent review is planned and why. Planned agents are not launched agents. |
-| **[TEST PLAN]** | Before substantial behavioral edits/delegation: make scenario IDs mapped to acceptance criteria, Given / When / Then, intended test level, automated/manual method and retained/one-time intent inspectable; for large plans show a grouped summary plus accessible detailed plan, critical scenarios and gaps. Follow [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4). For investigation/review-only, state the evidence plan instead; do not run unauthorized checks. |
+| **[PLAN]** | After discovery: present the versioned reviewable plan and await explicit approval before any implementation; read-only tasks use an evidence plan. |
+| **[STRATEGY]** | In the plan submitted for implementation approval (or before read-only delegated work): main-only, sequential delegation, or parallel delegation; why that choice is useful/safe; planned task owners and dependencies when delegated; whether independent review is planned and why. Planned agents are not launched agents. |
+| **[TEST PLAN]** | In the plan submitted for substantial behavioral implementation approval: make scenario IDs mapped to acceptance criteria, observable expected outcomes in a suitable format, intended test level, automated/manual method and retained/one-time intent inspectable; for large plans show a grouped summary plus accessible detailed plan, critical scenarios and gaps. Follow [Quality Gates](quality-gates.md#scenario-driven-testing-g2--g4). For investigation/review-only, state the evidence plan instead; do not run unauthorized checks. |
 | **[PROGRESS]** | At meaningful milestones: completed work, current owner, next step, and changes to the plan. |
 | **[AGENT]** | After actual launch, on material blocker or handoff, and after coordinator assessment: actual name/ID, bounded responsibility, state, result or blocker, and next owner. Distinguish implementation from review/testing responsibilities. Announce parallel activity only when observed. |
 | **[CHECK]** | At significant verification: command or method, test level, actual result, and what behavior it demonstrates. Report failures or blockers before correction/retry; distinguish code defects from environment issues. |
 | **[FINDING] / [RECOVERY]** | For material review findings or failures: finding ID, source/owner, problem, impact, decision, correction owner, and impacted checks/re-review. Report the correction and its verification separately; a reviewer reports, not silently edits. |
-| **[DELIVER]** | Before ending: use the completion report below, including actual agents, test evidence, review disposition, gaps, and delivery state. |
+| **[DELIVER]** | Before ending: automatically perform the [completion self-audit](quality-gates.md#completion-self-audit-existing-g4--deliver), then use the completion report below, including actual agents, test evidence, review disposition, gaps, and delivery state. |
 
 Use short natural-language updates, for example:
 
 ```text
 [STRATEGY] Main agent implements the tightly coupled change; one separate reviewer is planned for stored-data risk.
 [TEST PLAN] S1 (AC1) — Given a saved entry, when storage is reopened, then the same entry is returned. Integration, automated retained test.
-[TEST PLAN] S2 (AC2) — Given a blank title, when submitted, then reject it without changing saved entries. Integration, automated retained test.
+[TEST PLAN] S2 (AC2) — Input: blank title; expected: rejection and saved entries unchanged. Integration, automated retained test.
+[PLAN — Awaiting approval] Plan v1 presented; no implementation started.
+
+[PLAN] In the next turn, after explicit developer approval of v1 and baseline check: implementation can begin.
+
 [AGENT] Started review-1: inspect integrated diff; read-only restrictions confirmed.
 [FINDING R1] review-1 reports a duplicate-write risk. Main agent will verify and correct it.
 [RECOVERY] Main agent corrected R1; regression test passed. Independent re-review: Not run (reason).
@@ -102,7 +120,7 @@ In this example the overall verification is incomplete despite S1 passing. Repor
 
 ### Large plans: summarize without losing traceability
 
-When a full scenario map would overwhelm the terminal, show a compact [TEST PLAN] summary by behavior, criterion or risk: groups and mapped criteria, number of scenarios/cases, key Given / When / Then examples (including critical behavior), intended verification levels/methods, and planned gaps. Provide the actual accessible location of the complete plan before implementation, following the storage/authorization rules in [Quality Gates](quality-gates.md#large-scenario-plans-preserve-detail-summarize-presentation). If no such location is available, present the details in grouped user-visible sections instead. A promise to provide a plan later or an internal context the developer cannot inspect is insufficient.
+When a full scenario map would overwhelm the terminal, show a compact [TEST PLAN] summary by behavior, criterion or risk: groups and mapped criteria, number of scenarios/cases, key scenario examples in a suitable format (including critical behavior), intended verification levels/methods, and planned gaps. Provide the actual accessible location of the complete plan before implementation, following the storage/authorization rules in [Quality Gates](quality-gates.md#large-scenario-plans-preserve-detail-summarize-presentation). If no such location is available, present the details in grouped user-visible sections instead. A promise to provide a plan later or an internal context the developer cannot inspect is insufficient.
 
 At [DELIVER], summarize each group's results with consistent counts for Passed / Failed / Blocked / Not run / Not applicable and identify required vs optional gaps. State whether counts represent scenarios or expanded parameterized cases; count each unique case once in the totals (including when it maps to multiple criteria). Report every failed, blocked, not-run or uncovered material scenario/case individually with ID, expected behavior, actual evidence or reason, impact and next action. Highlight critical successful evidence and any one-time-only regression coverage. Give the actual location of the complete per-scenario/case evidence, including post-fix results; do not treat aggregate counts as evidence or hide failed cases inside a partially passed group. Without accessible detailed evidence, report the limitation and do not claim full verification.
 
@@ -161,9 +179,11 @@ Do not automatically give a long tutorial to a junior engineer or assume a senio
 
 ## 7. Suggested completion report (adapt to task size)
 
+**Before sending the final response:** The main agent must perform the [completion self-audit](quality-gates.md#completion-self-audit-existing-g4--deliver). For substantial work, reopen these report requirements and the relevant quality gates; compare each applicable field below with the actual evidence and draft result, then fill omissions or disclose gaps. Preserve required scenario-level evidence even when concise. Do not print the internal checklist or a generic audit-success claim instead of the report. A blocked or read-only handoff still needs accurate limits and status.
+
 1. **Result:** Done, Partly done, or Blocked. Say what this applies to.
 2. **Behavior or findings:** Expected versus actual outcome; important acceptance criteria. For a bug, give the **confirmed** root cause or label it **suspected**.
-3. **Changes and execution:** Relevant files, reason, material design choice, actual main/subagent count and responsibilities (including no subagents if none), execution strategy and why, and significant handoff/correction ownership.
+3. **Changes and execution:** Approved plan/version and material revision approvals, relevant files, reason, material design choice, actual main/subagent count and responsibilities (including no subagents if none), execution strategy and why, and significant handoff/correction ownership.
 4. **Testing and verification:** For substantial behavioral changes, show the scenario-to-evidence map above (grouped summary plus accessible full map for large plans), with actual assertion references, levels, automated/manual methods, statuses, commands/results/environment, and significant unverified gaps. State separate-review status explicitly: findings, disposition, correction owner, post-fix checks and re-review status. Separate initial and post-correction evidence if it matters. A test count alone isn't proof of full requirement coverage.
 5. **Limits:** Required checks not run or blocked, unresolved issues, relevant environment differences and explicitly accepted risks.
 6. **Delivery:** Local only, PR/CI/review state, merged or released—only if confirmed.

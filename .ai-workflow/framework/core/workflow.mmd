@@ -8,9 +8,19 @@ flowchart TD
     D -->|Yes| F["3. PLAN<br/>Scope to safe independent work; track open decision"]
     C -->|No| F
 
-    F --> G{"Decisions and permissions for<br/>this execution scope settled?"}
+    F --> IM{"Implementation requested?<br/>Excludes narrow authorized initialization"}
+    IM -->|No| RD["Read-only investigation / review / plan<br/>Or narrow authorized initialization"]
+    IM -->|Yes| PL["Present reviewable plan + version<br/>Solution · impact · adaptive tests · agent strategy"]
+    PL --> AP{"Current plan explicitly<br/>approved by developer?"}
+    AP -->|Pending| PA["End turn: Awaiting plan approval<br/>No implementation or writing agents"]
+    PA -.->|User responds| AP
+    AP -->|Feedback / revise| F
+    AP -->|Rejected / cancelled| X
+    AP -->|Yes| G{"Other required decisions and<br/>permissions settled?"}
     G -->|No| X
     G -->|Yes| H{"Would delegation add<br/>meaningful value?"}
+    RD --> RV["Verify evidence and limits;<br/>audit and deliver within requested scope"]
+    RV --> AA
 
     H -->|No| I["4. EXECUTE<br/>One agent or sequential work"]
     H -->|Yes| J["4. EXECUTE<br/>Use agent-orchestration.mmd;<br/>fall back if subagents unavailable"]
@@ -40,10 +50,12 @@ flowchart TD
     CC -->|Failed| P
     CC -->|Yes| M
     P -->|Yes| Q["Refine task or plan<br/>Use new evidence; no blind retries"]
-    Q --> F
+    Q --> MC{"Material change to<br/>approved plan?"}
+    MC -->|Yes| F
+    MC -->|No| H
     P -->|No| X
 
-    N -->|Yes| R["6. DELIVER<br/>Report verified scope and limits<br/>Partly done if requirements remain deferred"]
+    N -->|Yes| R["6. DELIVER<br/>Completion self-audit · evidence and report<br/>Report verified scope and limits<br/>Partly done if requirements remain deferred"]
     R --> S{"Remote PR action requested<br/>and authorized?"}
     S -->|No| T["Hand off local result"]
     S -->|Yes| U["Publish branch / create or update PR<br/>Only with permission"]
@@ -58,13 +70,13 @@ flowchart TD
     T --> AA
     W --> AA
     Z --> AA
-    AA --> AB([Finish with accurate task status])
+    AA --> AB([Finish with audited, accurate task status])
 
     classDef decision fill:#fff1db,stroke:#a66a18,color:#3c2b10,stroke-width:1px
     classDef work fill:#e9f2ff,stroke:#366fac,color:#162d47,stroke-width:1px
     classDef done fill:#e7f5eb,stroke:#39835b,color:#173b27,stroke-width:1px
     classDef stop fill:#fbe8e8,stroke:#b65d5d,color:#532020,stroke-width:1px
-    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y,IR,RC,RF decision
-    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB,SR,RR,RN work
+    class C,D,G,H,K,N,CI,CA,CC,P,S,V,Y,IR,RC,RF,IM,AP,MC decision
+    class B,E,E2,F,I,J,L,M,O,Q,R,T,U,W,Z,AA,CB,SR,RR,RN,PL,RD,RV work
     class A,AB done
-    class X stop
+    class X,PA stop
