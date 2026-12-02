@@ -1,22 +1,26 @@
 import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { assessmentCriteria, saveAssessment } from './problemJournal'
-import type { Assessment } from './problemJournal'
+import { assessmentCriteria } from './problemJournal'
+import type { Assessment, AssessmentRatings } from './problemJournal'
+
+export type AssessmentSaveAttempt = { status: 'saving' | 'error'; ratings: AssessmentRatings }
 
 type Props = {
-  problemId: string
   assessment?: Assessment
-  onSaved: (assessment: Assessment) => void
+  attempt?: AssessmentSaveAttempt
+  onSave: (ratings: AssessmentRatings) => Promise<boolean>
+  onDismissError: () => void
 }
 
 const ratingOptions = [1, 2, 3, 4, 5]
 
-export default function ProblemAssessment({ problemId, assessment, onSaved }: Props) {
-  const [editing, setEditing] = useState(false)
-  const [feedback, setFeedback] = useState<'saving' | 'error' | 'saved' | null>(null)
+export default function ProblemAssessment({ assessment, attempt, onSave, onDismissError }: Props) {
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [saved, setSaved] = useState(false)
   const formId = useId()
   const toggle = useRef<HTMLButtonElement>(null)
-  const saving = feedback === 'saving'
+  const editing = editorOpen || attempt !== undefined
+  const saving = attempt?.status === 'saving'
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -24,23 +28,19 @@ export default function ProblemAssessment({ problemId, assessment, onSaved }: Pr
 
     const form = event.currentTarget
     const data = new FormData(form)
-    setFeedback('saving')
-    try {
-      const saved = await saveAssessment(problemId, {
-        severity: Number(data.get('severity')),
-        frequency: Number(data.get('frequency')),
-        willingnessToPay: Number(data.get('willingnessToPay')),
-        dissatisfaction: Number(data.get('dissatisfaction')),
-      })
-      onSaved(saved)
-      setEditing(false)
-      setFeedback('saved')
-      const focused = document.activeElement
-      if (focused === document.body || form.contains(focused)) {
-        toggle.current?.focus()
-      }
-    } catch {
-      setFeedback('error')
+    setEditorOpen(false)
+    const confirmed = await onSave({
+      severity: Number(data.get('severity')),
+      frequency: Number(data.get('frequency')),
+      willingnessToPay: Number(data.get('willingnessToPay')),
+      dissatisfaction: Number(data.get('dissatisfaction')),
+    })
+    if (!confirmed) return
+
+    setSaved(true)
+    const focused = document.activeElement
+    if (focused === document.body || form.contains(focused)) {
+      toggle.current?.focus()
     }
   }
 
@@ -57,8 +57,9 @@ export default function ProblemAssessment({ problemId, assessment, onSaved }: Pr
           aria-disabled={saving}
           onClick={() => {
             if (saving) return
-            setEditing(!editing)
-            setFeedback(null)
+            if (attempt?.status === 'error') onDismissError()
+            setEditorOpen(!editing)
+            setSaved(false)
           }}
         >
           {editing ? 'Cancel' : assessment ? 'Edit assessment' : 'Add assessment'}
@@ -71,7 +72,7 @@ export default function ProblemAssessment({ problemId, assessment, onSaved }: Pr
             {assessmentCriteria.map(({ key, label }) => (
               <label className="assessment-field" key={key}>
                 {label}
-                <select name={key} defaultValue={assessment?.[key] ?? ''} required>
+                <select name={key} defaultValue={attempt?.ratings[key] ?? assessment?.[key] ?? ''} required>
                   <option value="" disabled>Choose 1–5</option>
                   {ratingOptions.map((rating) => <option key={rating} value={rating}>{rating}</option>)}
                 </select>
@@ -93,9 +94,9 @@ export default function ProblemAssessment({ problemId, assessment, onSaved }: Pr
 
       <div className="save-status" role="status">
         {saving && 'Saving assessment…'}
-        {feedback === 'saved' && 'Assessment saved.'}
+        {saved && 'Assessment saved.'}
       </div>
-      {feedback === 'error' && <p className="error" role="alert">Couldn’t confirm the assessment save. Try again.</p>}
+      {attempt?.status === 'error' && <p className="error" role="alert">Couldn’t confirm the assessment save. Try again.</p>}
     </div>
   )
 }
