@@ -82,7 +82,7 @@ Only mark **Verified** after executing the check in an approved environment and 
 
 - **Requirement sources:** Point to actual ticket locations, API/contract docs, tests, and product decisions when discovered; don't assume a Jira integration exists.
 - **Meaningful ambiguities:** Use `.ai-workflow/framework/core/request-validation.md` to distinguish outcomes from proposed fixes; verify material claims against available evidence.
-- **Approval rule:** Only the developer or authorized owner can settle a missing material product decision. An AI-generated profile or ticket cannot approve itself.
+- **Approval rule:** Only the developer or authorized owner can settle material product decisions and explicitly approve the presented implementation plan. An AI-generated profile or ticket cannot approve itself. Record per-repository/module testing conventions, required coverage/commands, integration/E2E environments and known gaps when evidenced; do not invent thresholds or require a fixed methodology.
 
 ## 8. Open decisions and maintenance
 

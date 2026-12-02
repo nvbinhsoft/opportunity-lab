@@ -46,6 +46,8 @@ Three distinct capabilities must be checked in the actual session:
 
 **Failure handling:** If the instructions or a required policy are missing, fix the local copy/merge before relying on the workflow. If a skill is not available, continue with shared rules when safe and report the limitation. If subagents are disabled or unsafe, use one agent; do not pretend delegation took place.
 
+**Plan review:** Prefer a provider's native reviewable planning interface when available, suitable and authorized; otherwise present the complete plan in terminal output or an authorized accessible document. Native plan mode is useful but not required; check the actual tool's capabilities and permissions, and do not silently change modes or settings. The main agent must stop after plan presentation and resume implementation only after an explicit developer approval event for the current plan. A tool permission approval is not plan approval. Validate this behavior separately for each provider.
+
 **Context inheritance:** A subagent may receive only the delegation brief, not the coordinator's conversation or selected skill. Send the relevant approved requirements, contract, paths, limits and expected evidence in each handoff. The main workflow alone owns integrated verification.
 
 

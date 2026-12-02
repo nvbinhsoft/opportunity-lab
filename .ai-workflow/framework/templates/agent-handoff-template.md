@@ -7,8 +7,9 @@
 ## Task identity and objective
 
 - **Task ID / role:**
+- **Phase and approved plan/version:** Read-only planning or approved implementation; no implementation before explicit plan approval. Include relevant repository/module testing policies and ownership.
 - **Goal and independently checkable acceptance criteria:**
-- **Relevant scenario IDs and expected behavior:** Given / When / Then, planned test levels/methods, and evidence needed; only for applicable work.
+- **Relevant scenario IDs and expected behavior:** preconditions/input, action and expected outcome in an appropriate format, planned test levels/methods, and evidence needed; only for applicable work.
 - **Inputs:** Ticket/requirements, approved API or data contract and version/path, relevant source files. Distinguish confirmed requirements from user-reported hypotheses and unresolved decisions; do not delegate an unapproved business choice.
 - **Project context to carry forward:** Relevant README/module instructions, conventions, tests and environment constraints. Do not assume the subagent inherits the main agent's context or active skill.
 

@@ -101,7 +101,7 @@ If the request is investigation-only or review-only, do not silently create or u
 
 Claude Code's `Agent` tool supports **dynamically selected subagents** for exploration, frontend/backend implementation, independent review, and testing. The main agent chooses how many are useful based on the task, supplies the relevant shared skill and handoff instructions, coordinates safe file ownership or worktree isolation, and integrates their results. **Do not install a fixed set of `.claude/agents/` role files** for this workflow; the shared `.claude/skills/` and `CLAUDE.md` are sufficient instructions when the native delegation tool and permissions are available.
 
-For example, a large full-stack feature may use two parallel bounded implementation agents after its API contract is settled, then a separate read-only reviewer after integration. For small tasks, one main agent is enough. Claude's experimental agent teams and its separately documented scripted dynamic workflows are optional advanced mechanisms; neither is required for our normal orchestration.
+For example, a large full-stack feature may use two parallel bounded implementation agents after its API contract and reviewable implementation plan are explicitly approved, then a separate read-only reviewer after integration. For small tasks, one main agent is enough. Claude's experimental agent teams and its separately documented scripted dynamic workflows are optional advanced mechanisms; neither is required for our normal orchestration.
 
 For independent review, ensure the selected worker's **actual tools are read-only**, rather than relying only on a prompt prohibition. Built-in Explore may suffice for static code review; otherwise report the limitation or use an explicitly authorized restricted reviewer. Avoid putting parallel writers in the same files and ensure a reviewer sees the actual working-tree changes, including uncommitted ones. Report actual delegation, permissions and missing review checks. Never automatically edit `~/.claude/settings.json`. See [Tool Compatibility](tool-compatibility.md).
 
@@ -125,7 +125,7 @@ If information is missing, look in the ticket and code before asking. If a mater
 1. Review the app's `git status --short`, protect secrets, and check for accidental replacement of project instructions.
 2. Ask the agent which project instructions, shared workflow, and project-profile paths it actually read.
 3. Explicitly invoke a relevant skill during a **read-only** test and verify activation; copying a skill doesn't prove it ran.
-4. Test a small scoped implementation in an isolated branch or disposable project, then check actual build/test evidence.
+4. Test a small scoped implementation in an isolated branch or disposable project. Check that the agent presents a plan with suitable tests and stops without edits; explicitly approve the plan in a separate turn, then check actual build/test evidence.
 5. For updates, compare new framework `framework/`, `docs/`, provider entry, and skill files with existing copies **before merging**. Do not overwrite AI-maintained project profiles, task decisions, or local rules.
 
 The framework Git repository is the canonical source for shared instructions and examples. Each application owns its project facts, tickets, source code, and actual tool permissions. Jira/MCP integration is optional future work; it is not required for adoption.

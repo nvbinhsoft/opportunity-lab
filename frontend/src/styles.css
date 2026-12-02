@@ -21,6 +21,7 @@ body {
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 18px max(6%, calc((100% - 1000px) / 2));
@@ -41,6 +42,25 @@ body {
 
 .brand { font-size: 17px; font-weight: 700; }
 .brand span { color: var(--accent); }
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.navigation a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navigation a:hover,
+.navigation a[aria-current="page"] { color: var(--accent); background: #1d2c49; }
 
 .container {
   width: min(1000px, 88%);
@@ -105,6 +125,7 @@ input[aria-invalid="true"] { border-color: var(--error); }
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
+a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -190,7 +211,7 @@ h3 { margin: 0; font-size: 1.0625rem; }
   color: var(--accent);
 }
 
-.assessment-toggle:hover:not([aria-disabled="true"]) { background: #1d2c49; }
+.assessment-toggle:hover:not(:disabled, [aria-disabled="true"]) { background: #1d2c49; }
 .assessment-toggle[aria-disabled="true"] { cursor: default; opacity: 0.6; }
 .assessment-toggle[aria-disabled="true"]:hover { background: transparent; }
 .assessment .save-status:empty { position: absolute; }
@@ -223,6 +244,91 @@ h3 { margin: 0; font-size: 1.0625rem; }
 
 .assessment-ratings dd { margin: 0; white-space: nowrap; }
 
+.dashboard-heading { margin-bottom: clamp(24px, 5vw, 40px); }
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.dashboard-summary div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #111d35;
+}
+
+.dashboard-summary dt { color: var(--muted); font-size: 0.875rem; }
+.dashboard-summary dd { margin: 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dashboard-average, .empty a { color: var(--accent); }
+
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  padding: 18px 0 24px;
+  border-block: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.dashboard-filters label { display: grid; gap: 8px; }
+.dashboard-filters select { min-width: 155px; }
+.dashboard-filters select:disabled { opacity: 0.6; }
+
+.dashboard-results {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+.dashboard-results:has(.dashboard-detail) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+
+.dashboard-ranking {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #111d35;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-row:hover:not(:disabled),
+.dashboard-row[aria-expanded="true"] { border-color: var(--accent); background: #1d2c49; }
+
+.dashboard-score { color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dashboard-unassessed { color: var(--muted); font-size: 0.875rem; font-weight: 500; }
+.dashboard-detail { overflow-wrap: anywhere; }
+.dashboard-detail-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.dashboard-detail-heading h2 { margin: 0; }
+
 @media (max-width: 690px) {
-  .journal { grid-template-columns: minmax(0, 1fr); }
+  .journal, .dashboard-results:has(.dashboard-detail) { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 500px) {
+  .navigation { width: 100%; margin-inline-start: 0; }
+  .dashboard-summary div { padding: 14px; }
 }
